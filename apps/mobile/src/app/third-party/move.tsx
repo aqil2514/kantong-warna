@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { toLocalDateTime } from "@/lib/utils/local-datetime";
 import { Alert } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { MoveFundForm } from "@/features/third-party/form/move-fund-form";
 import {
@@ -65,19 +64,13 @@ export default function MoveThirdPartyFundPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Pindah Tempat/Kepemilikan" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        <MoveFundForm
-          defaultValues={defaultValues}
-          accountOptions={accountOptions}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <MoveFundForm
+        defaultValues={defaultValues}
+        accountOptions={accountOptions}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+      />
     </>
   );
 }

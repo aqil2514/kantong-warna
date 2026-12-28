@@ -4,7 +4,7 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
 import {
   FormFieldDate,
-  FormFieldNumber,
+  FormFieldAmount,
   FormFieldSelect,
   FormFieldText,
   FormFieldToggleGroup,
@@ -35,6 +35,7 @@ export function RecordFundForm({ defaultValues, accountOptions, onSubmit, isPend
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel="Simpan"
+      screenTitle="Catat titip / ambil"
     >
       {(form) => <RecordFundFormFields form={form} accountOptions={accountOptions} />}
     </BaseForm>
@@ -72,7 +73,7 @@ function RecordFundFormFields({
   return (
     <>
       <FormFieldToggleGroup form={form} name="direction" label="Jenis" options={DIRECTION_OPTIONS} />
-      <Text className="-mt-2 text-xs text-neutral-500">
+      <Text className="text-xs leading-[18px] text-neutral-600">
         {direction === "in"
           ? "Ada yang menitipkan uang ke Anda. Dicatat sebagai pemasukan di akun dana pihak ketiga, kas pribadi tidak berubah."
           : "Titipan diambil kembali oleh pemiliknya. Tidak boleh melebihi sisa titipan kontak itu di akun ini."}
@@ -87,12 +88,12 @@ function RecordFundFormFields({
       />
       <FormFieldContact control={form.control} />
       {remaining != null && (
-        <Text className="-mt-2 text-xs text-neutral-500">
+        <Text className="text-xs leading-[18px] text-neutral-600">
           {`Sisa titipan kontak ini di akun ini: ${formatCurrency(remaining)}`}
         </Text>
       )}
 
-      <FormFieldNumber form={form} name="amount" label="Nominal" placeholder="0" prefix="Rp" grouped useCalculator />
+      <FormFieldAmount form={form} name="amount" />
       <FormFieldDate form={form} name="date" label="Tanggal" />
       <FormFieldText form={form} name="note" label="Catatan (opsional)" placeholder="Mis. Tabungan" />
     </>

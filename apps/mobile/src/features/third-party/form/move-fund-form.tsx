@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
-import { FormFieldDate, FormFieldNumber, FormFieldSelect, FormFieldText } from "@/components/forms/form-fields";
+import { FormFieldDate, FormFieldAmount, FormFieldSelect, FormFieldText, FormFieldToggleGroup } from "@/components/forms/form-fields";
 import { useDatabase } from "@/lib/database";
 import { formatCurrency } from "@/lib/utils";
 import { FormFieldContact } from "@/features/transactions/form/fields/form-field-contact";
@@ -10,8 +10,8 @@ import { getRemainingThirdPartyFund } from "@/shared/third-party-funds";
 import { moveFundFormSchema, type MoveFundFormOutput, type MoveFundFormValues } from "./schema";
 
 const KIND_OPTIONS = [
-  { value: "move_location", label: "Pindah Tempat" },
-  { value: "move_ownership", label: "Pindah Kepemilikan" },
+  { value: "move_location", label: "Tempat" },
+  { value: "move_ownership", label: "Kepemilikan" },
   { value: "both", label: "Keduanya" },
 ];
 
@@ -36,6 +36,7 @@ export function MoveFundForm({ defaultValues, accountOptions, onSubmit, isPendin
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel="Simpan"
+      screenTitle="Pindahkan titipan"
     >
       {(form) => <MoveFundFormFields form={form} accountOptions={accountOptions} />}
     </BaseForm>
@@ -74,19 +75,19 @@ function MoveFundFormFields({
 
   return (
     <>
-      <FormFieldSelect form={form} name="kind" label="Jenis" options={KIND_OPTIONS} />
-      <Text className="-mt-2 text-xs text-neutral-500">{KIND_HINT[kind]}</Text>
+      <FormFieldToggleGroup form={form} name="kind" label="Jenis" options={KIND_OPTIONS} />
+      <Text className="text-xs leading-[18px] text-neutral-600">{KIND_HINT[kind]}</Text>
 
       <FormFieldSelect
         form={form}
         name="source_account_id"
-        label="Akun Asal"
+        label="Akun asal"
         placeholder={placeholder}
         options={accountOptions}
       />
-      <FormFieldContact control={form.control} name="source_contact_id" label="Kontak Asal" />
+      <FormFieldContact control={form.control} name="source_contact_id" label="Kontak asal" />
       {remaining != null && (
-        <Text className="-mt-2 text-xs text-neutral-500">
+        <Text className="text-xs leading-[18px] text-neutral-600">
           {`Sisa titipan kontak asal di akun asal: ${formatCurrency(remaining)}`}
         </Text>
       )}
@@ -95,16 +96,16 @@ function MoveFundFormFields({
         <FormFieldSelect
           form={form}
           name="destination_account_id"
-          label="Akun Tujuan"
+          label="Akun tujuan"
           placeholder={placeholder}
           options={accountOptions}
         />
       )}
       {kind !== "move_location" && (
-        <FormFieldContact control={form.control} name="destination_contact_id" label="Kontak Tujuan" />
+        <FormFieldContact control={form.control} name="destination_contact_id" label="Kontak tujuan" />
       )}
 
-      <FormFieldNumber form={form} name="amount" label="Nominal" placeholder="0" prefix="Rp" grouped useCalculator />
+      <FormFieldAmount form={form} name="amount" />
       <FormFieldDate form={form} name="date" label="Tanggal" />
       <FormFieldText form={form} name="note" label="Catatan (opsional)" placeholder="Mis. Dipindah ke Jago" />
     </>

@@ -1,9 +1,11 @@
 import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Badge } from "@/components/badge";
+import { ArrowLeftRight, ArrowRightFromLine, TrendingUp, X } from "lucide-react-native";
 import { formatCurrency } from "@/lib/utils";
 import { formatDate } from "@/features/investments/content/pl";
 import type { ThirdPartyFundHistoryRow } from "@/shared/third-party-funds";
+
+// Catatan bawaan form tidak menambah informasi, jadi tidak ditampilkan.
+const DEFAULT_NOTES = ["Titip dana", "Ambil dana", "Pindah dana pihak ketiga"];
 
 // onPress hanya untuk baris direct (edit); baris transfer cuma bisa dihapus.
 export function ThirdPartyFundRow({
@@ -18,43 +20,47 @@ export function ThirdPartyFundRow({
   const isIn = fund.direction === "in";
   // Baris transfer: "masuk" = dipindahkan KE kontak/akun ini, "keluar" = dipindahkan DARI sini.
   const label = fund.isTransfer ? (isIn ? "Pindah masuk" : "Pindah keluar") : isIn ? "Titip" : "Ambil";
+  const Icon = fund.isTransfer ? ArrowLeftRight : isIn ? TrendingUp : ArrowRightFromLine;
+  const color = fund.isTransfer ? "#7C5CFF" : isIn ? "#22B88F" : "#FF7A59";
+  const note = fund.note && !DEFAULT_NOTES.includes(fund.note) ? fund.note : null;
 
   return (
-    <Pressable
-      className="flex-row items-center justify-between gap-2 rounded-md border border-neutral-200 p-3"
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      <View className="flex-1 flex-row items-center gap-2">
-        <Ionicons
-          name={isIn ? "arrow-down-circle-outline" : "arrow-up-circle-outline"}
-          size={22}
-          color={isIn ? "#13A37C" : "#E5533D"}
-        />
-        <View className="flex-1 gap-0.5">
-          <Text className="text-sm font-medium text-neutral-900" numberOfLines={1}>
-            {fund.contactName}
-          </Text>
-          <Text className="text-xs text-neutral-500" numberOfLines={1}>
-            {fund.accountName} · {formatDate(fund.date)}
-          </Text>
-          {fund.note ? (
-            <Text className="text-xs text-neutral-500" numberOfLines={2}>
-              {fund.note}
-            </Text>
-          ) : null}
+    <View className="flex-row items-center gap-1 rounded-[20px] bg-white py-2 pl-2.5 pr-1.5">
+      <Pressable
+        accessibilityRole={onPress ? "button" : undefined}
+        className="flex-1 flex-row items-center gap-2.5"
+        disabled={!onPress}
+        onPress={onPress}
+      >
+        <View className="size-9 items-center justify-center rounded-xl" style={{ backgroundColor: color }}>
+          <Icon size={18} color="#FFFFFF" />
         </View>
-      </View>
-      <View className="items-end gap-1">
-        <Text className={`text-sm font-medium ${isIn ? "text-green-600" : "text-red-600"}`}>
-          {isIn ? "+" : "-"}
+        <View className="flex-1">
+          <Text className="text-[13px] font-bold text-neutral-900" numberOfLines={1}>
+            {label} · {fund.contactName}
+          </Text>
+          <Text className="text-[11px] text-neutral-600" numberOfLines={1}>
+            {formatDate(fund.date)} · {fund.accountName}
+          </Text>
+          {note && (
+            <Text className="text-[11px] text-neutral-600" numberOfLines={2}>
+              {note}
+            </Text>
+          )}
+        </View>
+        <Text className={`text-[13px] font-extrabold ${isIn ? "text-green-700" : "text-red-700"}`}>
+          {isIn ? "+" : "−"}
           {formatCurrency(fund.amount)}
         </Text>
-        <Badge label={label} />
-      </View>
-      <Pressable hitSlop={8} onPress={onDelete}>
-        <Ionicons name="trash-outline" size={18} color="#E5533D" />
       </Pressable>
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Hapus riwayat ${label} · ${fund.contactName}`}
+        className="h-10 w-8 items-center justify-center"
+        onPress={onDelete}
+      >
+        <X size={16} color="#5F5D79" />
+      </Pressable>
+    </View>
   );
 }

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { toLocalDateTime } from "@/lib/utils/local-datetime";
 import { Alert } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { RecordFundForm } from "@/features/third-party/form/record-fund-form";
 import type { RecordFundFormOutput, RecordFundFormValues } from "@/features/third-party/form/schema";
@@ -57,19 +56,13 @@ export default function RecordThirdPartyFundPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Catat Titip/Ambil" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        <RecordFundForm
-          defaultValues={defaultValues}
-          accountOptions={accountOptions}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <RecordFundForm
+        defaultValues={defaultValues}
+        accountOptions={accountOptions}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+      />
     </>
   );
 }
