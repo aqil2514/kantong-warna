@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { Pressable, Switch, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, View } from "react-native";
+import { ScreenHeader } from "@/components/screen-header";
+import { ToggleSwitch } from "@/components/toggle-switch";
 import { AccountList } from "@/features/accounts/content/account-list";
 import { useAccounts } from "@/features/accounts/content/use-accounts";
 
 export default function AccountsPage() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { accounts, isLoading, toggleActive } = useAccounts();
   const [showInactive, setShowInactive] = useState(false);
 
@@ -19,17 +19,24 @@ export default function AccountsPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Akun" }} />
+      <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-1 bg-neutral-50">
-        <View className="flex-row items-center justify-between border-b border-neutral-100 px-4 py-2">
-          <Text className="text-sm text-neutral-700">
-            Tampilkan akun nonaktif{inactiveCount > 0 ? ` (${inactiveCount})` : ""}
-          </Text>
-          <Switch value={showInactive} onValueChange={setShowInactive} />
-        </View>
+        <ScreenHeader title="Akun" addLabel="Tambah akun atau grup" onAdd={() => router.push("/accounts/new")} />
 
         <AccountList
           accounts={visibleAccounts}
+          header={
+            <View className="flex-row items-center justify-between rounded-[18px] bg-white px-3.5">
+              <Text className="text-[13px] font-semibold text-neutral-900">
+                Tampilkan akun nonaktif{inactiveCount > 0 ? ` (${inactiveCount})` : ""}
+              </Text>
+              <ToggleSwitch
+                accessibilityLabel="Tampilkan akun nonaktif"
+                value={showInactive}
+                onToggle={() => setShowInactive((prev) => !prev)}
+              />
+            </View>
+          }
           emptyMessage={accounts.length > 0 ? "Tidak ada akun aktif." : undefined}
           isLoading={isLoading}
           onToggleActive={toggleActive}
@@ -37,14 +44,6 @@ export default function AccountsPage() {
             router.push({ pathname: "/accounts/group/[id]/edit", params: { id: groupId } })
           }
         />
-
-        <Pressable
-          className="absolute right-5 size-14 items-center justify-center rounded-full bg-neutral-900 shadow-lg"
-          style={{ bottom: insets.bottom + 20 }}
-          onPress={() => router.push("/accounts/new")}
-        >
-          <Text className="text-2xl text-white">+</Text>
-        </Pressable>
       </View>
     </>
   );

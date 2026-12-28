@@ -1,14 +1,9 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Badge } from "@/components/badge";
+import { ToggleSwitch } from "@/components/toggle-switch";
 import { CategoryListItem as CategoryListItemType } from "../types";
-import { CategoryStatusDot } from "./category-status-dot";
 
-const TYPE_LABEL = {
-  income: "Pemasukan",
-  expense: "Pengeluaran",
-};
-
+// Baris sub-kategori di dalam kartu induknya; tipe mengikuti badge induk.
 export function CategoryListItem({
   category,
   onToggleActive,
@@ -19,20 +14,19 @@ export function CategoryListItem({
   const router = useRouter();
 
   return (
-    <Pressable
-      className="flex-row items-center justify-between rounded-3xl border border-neutral-100 bg-white p-3"
-      onPress={() =>
-        router.push({ pathname: "/categories/[id]/edit", params: { id: category.id } })
-      }
-    >
-      <View className="flex-row items-center gap-2">
-        <CategoryStatusDot
-          isActive={category.isActive}
-          onToggle={() => onToggleActive(category.id, !category.isActive)}
-        />
-        <Text className="font-medium text-neutral-900">{category.name}</Text>
-      </View>
-      <Badge label={TYPE_LABEL[category.type]} variant={category.type} />
-    </Pressable>
+    <View className="min-h-11 flex-row items-center gap-2.5 border-t border-neutral-100 pl-[52px] pr-1">
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push({ pathname: "/categories/[id]/edit", params: { id: category.id } })}
+        className={`min-h-11 flex-1 justify-center ${category.isActive ? "" : "opacity-50"}`}
+      >
+        <Text className="text-[13px] font-semibold text-neutral-900">{category.name}</Text>
+      </Pressable>
+      <ToggleSwitch
+        accessibilityLabel={`${category.isActive ? "Nonaktifkan" : "Aktifkan"} ${category.name}`}
+        value={category.isActive}
+        onToggle={() => onToggleActive(category.id, !category.isActive)}
+      />
+    </View>
   );
 }

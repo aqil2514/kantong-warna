@@ -24,13 +24,12 @@ import { FormFieldContact } from "../form/fields/form-field-contact";
 import { transactionSchema, type TransactionFormOutput, type TransactionFormValues } from "../form/schema";
 import { useTransactionDebtFields } from "../form/use-transaction-debt-fields";
 import { useTransactionForexFields } from "../form/use-transaction-forex-fields";
-import { splitCategoryName, visibleShortcuts } from "./category-tile";
+import { splitCategoryName, TILE_COLORS, visibleShortcuts } from "./category-tile";
 import { TYPES } from "./transaction-types";
 import { Keypad } from "./keypad";
 import { ShortcutGrid, type Shortcut } from "./shortcut-grid";
 import { useAccountShortcuts, useCategoryShortcuts, type CategoryShortcut } from "./use-composer-options";
 
-const TILE_COLORS = ["#7C5CFF", "#FF7A59", "#3FA9F5", "#22B88F", "#F0A417", "#F25C9B", "#5B6ABF"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 export interface TransactionComposerRef {

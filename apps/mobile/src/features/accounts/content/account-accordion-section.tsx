@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
 import { formatCurrency } from "@/lib/utils";
 import { AccountGroupSection } from "../utils/group-by-account-group";
 import { AccountListItem } from "./account-list-item";
@@ -16,32 +16,43 @@ export function AccountAccordionSection({
 }) {
   const [open, setOpen] = useState(true);
   const totalBalance = section.data.reduce((sum, account) => sum + account.balance, 0);
+  const Chevron = open ? ChevronUp : ChevronDown;
+  const toggleOpen = () => setOpen((prev) => !prev);
 
   return (
-    <View className="overflow-hidden rounded-3xl border border-neutral-100 bg-white">
-      <Pressable
-        className="flex-row items-center justify-between bg-neutral-50 px-3 py-3"
-        onPress={() => setOpen((prev) => !prev)}
-      >
-        <Text className="font-semibold text-neutral-900">{section.title}</Text>
-        <View className="flex-row items-center gap-3">
-          <Text className="font-medium text-neutral-700">{formatCurrency(totalBalance)}</Text>
-          {section.groupId != null && (
-            <Pressable hitSlop={10} onPress={() => onEditGroup(section.groupId!)}>
-              <Ionicons name="pencil-outline" size={16} color="#77758F" />
-            </Pressable>
-          )}
-          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#77758F" />
-        </View>
-      </Pressable>
+    <View className="gap-2">
+      <View className="flex-row items-center gap-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={toggleOpen}
+          className="min-h-8 flex-1 flex-row items-center gap-2"
+        >
+          <Text className="flex-1 text-[15px] font-extrabold text-neutral-900" numberOfLines={1}>
+            {section.title}
+          </Text>
+          <Text className="text-[13px] font-bold text-neutral-600">{formatCurrency(totalBalance)}</Text>
+        </Pressable>
+        {section.groupId != null && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Edit grup ${section.title}`}
+            hitSlop={8}
+            onPress={() => onEditGroup(section.groupId!)}
+            className="size-8 items-center justify-center"
+          >
+            <Text className="text-xs font-bold text-grape">Edit</Text>
+          </Pressable>
+        )}
+        <Pressable hitSlop={10} onPress={toggleOpen}>
+          <Chevron size={16} color="#24223F" />
+        </Pressable>
+      </View>
 
-      {open && (
-        <View className="gap-2 border-t border-neutral-100 bg-neutral-50 p-2">
-          {section.data.map((account) => (
-            <AccountListItem key={account.id} account={account} onToggleActive={onToggleActive} />
-          ))}
-        </View>
-      )}
+      {open &&
+        section.data.map((account) => (
+          <AccountListItem key={account.id} account={account} onToggleActive={onToggleActive} />
+        ))}
     </View>
   );
 }
