@@ -5,11 +5,11 @@ import { ArrowLeft, Plus } from "lucide-react-native";
 
 interface ScreenHeaderProps {
   title: string;
-  addLabel: string;
-  onAdd: () => void;
+  addLabel?: string;
+  onAdd?: () => void;
 }
 
-// Header layar daftar (di luar tab): tombol kembali, judul tebal, dan tombol tambah bulat.
+// Header layar di luar tab: tombol kembali, judul tebal, dan (kalau ada `onAdd`) tombol tambah bulat.
 export function ScreenHeader({ title, addLabel, onAdd }: ScreenHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -25,14 +25,16 @@ export function ScreenHeader({ title, addLabel, onAdd }: ScreenHeaderProps) {
         <ArrowLeft size={22} color="#24223F" />
       </Pressable>
       <Text className="flex-1 text-[22px] font-extrabold text-neutral-900">{title}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={addLabel}
-        onPress={onAdd}
-        className="size-11 items-center justify-center rounded-full bg-red-600"
-      >
-        <Plus size={22} color="#FFFFFF" />
-      </Pressable>
+      {onAdd && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={addLabel}
+          onPress={onAdd}
+          className="size-11 items-center justify-center rounded-full bg-red-600"
+        >
+          <Plus size={22} color="#FFFFFF" />
+        </Pressable>
+      )}
     </View>
   );
 }
