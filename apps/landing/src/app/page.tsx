@@ -21,6 +21,7 @@ import {
   RefreshCw,
   Smartphone,
   Sparkles,
+  Target,
   Terminal,
   Wrench,
   type LucideIcon,
@@ -38,7 +39,14 @@ const PLATFORM_ICON: Record<string, LucideIcon> = {
   android: Smartphone,
 };
 
-const FEATURES: { icon: LucideIcon; color: string; title: string; text: string }[] = [
+const FEATURES: { icon: LucideIcon; color: string; title: string; text: string; wide?: boolean }[] = [
+  {
+    icon: Target,
+    color: "bg-navy",
+    title: "Anggaran",
+    text: "Beri batas tiap bulan atau sekali pakai. Pengeluaran masuk otomatis sesuai kategorinya, dan sisanya langsung kelihatan.",
+    wide: true,
+  },
   {
     icon: ReceiptText,
     color: "bg-grape",
@@ -140,7 +148,7 @@ function Hero() {
           Semua kantong uangmu, rapi di satu tempat.
         </h1>
         <p className="mt-4 text-base text-muted md:text-lg">
-          Aplikasi pencatat keuangan pribadi untuk transaksi, utang-piutang, investasi, dan valas. Di laptop dan HP Android, datanya tersimpan di perangkatmu sendiri.
+          Aplikasi pencatat keuangan pribadi untuk transaksi, anggaran, utang-piutang, investasi, dan valas. Di laptop dan HP Android, datanya tersimpan di perangkatmu sendiri.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <HeroDownloadButton />
@@ -223,12 +231,17 @@ function Features() {
       />
       <div className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-11 lg:grid-cols-3 lg:gap-5">
         {FEATURES.map((f) => (
-          <div key={f.title} className={`pocket rounded-[28px] p-6 text-white lg:h-[250px] ${f.color}`}>
-            <div className="relative flex items-center gap-3.5 lg:block">
+          <div
+            key={f.title}
+            className={`pocket rounded-[28px] p-6 text-white ${f.wide ? "sm:col-span-full" : "lg:h-[250px]"} ${f.color}`}
+          >
+            <div className={`relative flex items-center gap-3.5 ${f.wide ? "" : "lg:block"}`}>
               <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[15px] bg-white/25">
                 <f.icon className="size-[23px]" />
               </span>
-              <h3 className="flex-1 text-[21px] font-extrabold tracking-tight lg:mt-14 lg:text-[23px]">{f.title}</h3>
+              <h3 className={`flex-1 text-[21px] font-extrabold tracking-tight lg:text-[23px] ${f.wide ? "" : "lg:mt-14"}`}>
+                {f.title}
+              </h3>
             </div>
             <p className="relative mt-3 opacity-95 lg:mt-1.5">{f.text}</p>
           </div>
@@ -338,10 +351,10 @@ function Assistant() {
           }
           pillClass="bg-[#efeaff] text-grape"
           title="Tanya atau catat lewat obrolan."
-          lead="Server MCP bawaan membuat Claude bisa membaca dan mencatat data keuanganmu: saldo, utang-piutang, investasi, sampai melihat isi foto struk. Kredensialnya milikmu sendiri."
+          lead="Server MCP bawaan membuat Claude bisa membaca dan mencatat data keuanganmu: saldo, anggaran, utang-piutang, investasi, sampai melihat isi foto struk. Kredensialnya milikmu sendiri."
         />
         <div className="mt-5 flex flex-wrap gap-2">
-          {["Catat transaksi", "Cek saldo", "Rangkuman piutang", "Baca foto struk"].map((t) => (
+          {["Catat transaksi", "Cek saldo", "Sisa anggaran", "Rangkuman piutang", "Baca foto struk"].map((t) => (
             <Pill key={t} className="bg-white">
               {t}
             </Pill>

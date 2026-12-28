@@ -6,8 +6,8 @@ import {
   ChartPie,
   CloudCheck,
   Code,
+  Database,
   Gem,
-  HandCoins,
   House,
   Menu,
   Package,
@@ -16,6 +16,7 @@ import {
   Signal,
   Smartphone,
   Store,
+  Target,
   Utensils,
   Wallet,
   Wifi,
@@ -146,10 +147,11 @@ export function DebtList({ compact = false }: { compact?: boolean }) {
 const TABS: { name: string; icon: LucideIcon }[] = [
   { name: "Beranda", icon: House },
   { name: "Transaksi", icon: ReceiptText },
-  { name: "Akun", icon: Wallet },
-  { name: "Utang-piutang", icon: HandCoins },
-  { name: "Investasi", icon: Gem },
+  { name: "Kantong", icon: Wallet },
+  { name: "Anggaran", icon: Target },
   { name: "Laporan", icon: ChartPie },
+  { name: "Aset & utang", icon: Gem },
+  { name: "Data", icon: Database },
 ];
 
 export function DesktopPreview({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
@@ -175,7 +177,7 @@ export function DesktopPreview({ className = "", style }: { className?: string; 
                   i === 0 ? "bg-navy text-white" : "text-muted"
                 }`}
               >
-                <Icon className="size-3.5" />
+                {i === 0 && <Icon className="size-3.5" />}
                 {t.name}
               </span>
             );
@@ -280,7 +282,7 @@ export function PhonePreview({ className = "", style }: { className?: string; st
             { icon: House, name: "Beranda", on: true },
             { icon: ReceiptText, name: "Transaksi" },
             null,
-            { icon: HandCoins, name: "Utang" },
+            { icon: ChartPie, name: "Laporan" },
             { icon: Menu, name: "Lainnya" },
           ].map((t, i) =>
             t ? (
