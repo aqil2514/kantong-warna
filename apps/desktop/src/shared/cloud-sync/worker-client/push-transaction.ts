@@ -9,6 +9,7 @@ export type PushTransactionPayload = {
   note: string;
   date: string;
   categoryId?: string | null;
+  budgetId?: string | null;
   accountId?: string | null;
   transferAccountId?: string | null;
   description?: string | null;

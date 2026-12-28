@@ -8,6 +8,7 @@ export const PUSH_TABLE_ORDER = [
   "labels",
   "accounts",
   "category_periods",
+  "budgets",
   "transactions",
   "debts",
   "debt_payments",

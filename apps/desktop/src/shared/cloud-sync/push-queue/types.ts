@@ -20,6 +20,7 @@ export type QueueableTable =
   | "third_party_funds"
   | "forex_accounts"
   | "forex_purchases"
-  | "forex_sales";
+  | "forex_sales"
+  | "budgets";
 
 export type DeletableTable = DeleteCloudPayload["table"];

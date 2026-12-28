@@ -16,5 +16,7 @@ export function emptyTransactionValues(): TransactionFormValues {
     label_names: [],
     unit: null,
     rate: null,
+    budget_id: null,
+    budget_manual: false,
   };
 }

@@ -156,11 +156,40 @@ const BUILDERS: Record<JsonPushTable, (db: SQLiteDatabase, id: string) => Promis
     };
   },
 
+  budgets: async (db, id) => {
+    const row = await selectOne(db, "SELECT id, name, kind, updated_at FROM budgets WHERE id = ?", id);
+    if (!row) return null;
+    const categories = await db.getAllAsync<{ id: string; category_id: string }>(
+      "SELECT id, category_id FROM budget_categories WHERE budget_id = ? ORDER BY id",
+      [id]
+    );
+    const limits = await db.getAllAsync<{ id: string; month: string; amount: number; one_month: number }>(
+      "SELECT id, month, amount, one_month FROM budget_limits WHERE budget_id = ? ORDER BY month, one_month",
+      [id]
+    );
+    return {
+      path: "/budgets/push",
+      body: {
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        categoryIds: categories.map((entry) => ({ id: entry.id, categoryId: entry.category_id })),
+        limits: limits.map((entry) => ({
+          id: entry.id,
+          month: entry.month,
+          amount: entry.amount,
+          oneMonth: entry.one_month === 1,
+        })),
+        updatedAt: updatedAt(row),
+      },
+    };
+  },
+
   transactions: async (db, id) => {
     const row = await selectOne(
       db,
       `SELECT id, type, amount, category_id, account_id, transfer_account_id, note, description, date,
-              contact_id, is_cash_neutral, updated_at
+              contact_id, is_cash_neutral, budget_id, updated_at
        FROM transactions WHERE id = ?`,
       id
     );
@@ -180,6 +209,7 @@ const BUILDERS: Record<JsonPushTable, (db: SQLiteDatabase, id: string) => Promis
           contactId: row.contact_id,
           updatedAt: updatedAt(row),
           isCashNeutral: row.is_cash_neutral === 1,
+          budgetId: row.budget_id,
         },
       }
     );
@@ -410,6 +440,7 @@ export const DELETE_PATH: Record<Exclude<PushTable, "investment_accounts" | "for
   labels: "/labels",
   accounts: "/accounts",
   category_periods: "/category-periods/push",
+  budgets: "/budgets/push",
   transactions: "/transactions",
   debts: "/debts/push",
   debt_payments: "/debts/payments/push",

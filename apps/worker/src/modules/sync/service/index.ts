@@ -20,6 +20,7 @@ import { fetchThirdPartyFunds, type ThirdPartyFundRow } from "./entities/third-p
 import { fetchForexAccounts, type ForexAccountRow } from "./entities/forex-accounts";
 import { fetchForexPurchases, type ForexPurchaseRow } from "./entities/forex-purchases";
 import { fetchForexSales, type ForexSaleRow } from "./entities/forex-sales";
+import { fetchBudgets, type BudgetRow } from "./entities/budgets";
 
 export type SyncResponse = {
   checkpoint: string;
@@ -43,6 +44,7 @@ export type SyncResponse = {
   forexAccounts: ForexAccountRow[];
   forexPurchases: ForexPurchaseRow[];
   forexSales: ForexSaleRow[];
+  budgets: BudgetRow[];
 };
 
 export async function getSyncSnapshot(env: Env, since: string | null): Promise<SyncResponse> {
@@ -71,6 +73,7 @@ export async function getSyncSnapshot(env: Env, since: string | null): Promise<S
     forexAccounts,
     forexPurchases,
     forexSales,
+    budgets,
   ] = await Promise.all([
     fetchAccountGroups(env, filter, bind),
     fetchCategories(env, filter, bind),
@@ -92,6 +95,7 @@ export async function getSyncSnapshot(env: Env, since: string | null): Promise<S
     fetchForexAccounts(env, filter, bind),
     fetchForexPurchases(env, filter, bind),
     fetchForexSales(env, filter, bind),
+    fetchBudgets(env, filter, bind),
   ]);
 
   return {
@@ -116,5 +120,6 @@ export async function getSyncSnapshot(env: Env, since: string | null): Promise<S
     forexAccounts,
     forexPurchases,
     forexSales,
+    budgets,
   };
 }

@@ -28,6 +28,7 @@ interface TransactionRow {
   account_id: string;
   transfer_account_id: string | null;
   contact_id: string | null;
+  budget_id: string | null;
 }
 
 function toFormValues(
@@ -51,6 +52,7 @@ function toFormValues(
     label_names: labelNames,
     unit: forex?.unit ?? null,
     rate: forex?.rate ?? null,
+    budget_id: row.budget_id,
   };
 }
 

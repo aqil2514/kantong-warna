@@ -46,6 +46,7 @@ export type Transaction = {
   type: "income" | "expense" | "transfer";
   amount: number;
   category_id: string | null;
+  budget_id?: string | null;
   account_id: string | null;
   transfer_account_id: string | null;
   note: string;

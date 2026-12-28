@@ -18,6 +18,7 @@ import * as m0016 from "./0016_labels_sync";
 import * as m0017 from "./0017_label_junctions";
 import * as m0018 from "./0018_account_type_forex";
 import * as m0019 from "./0019_forex";
+import * as m0020 from "./0020_budgets";
 
 export interface Migration {
   up: (db: SQLiteDatabase) => Promise<void>;
@@ -47,4 +48,5 @@ export const MIGRATIONS: Migration[] = [
   m0017,
   m0018,
   m0019,
+  m0020,
 ];
