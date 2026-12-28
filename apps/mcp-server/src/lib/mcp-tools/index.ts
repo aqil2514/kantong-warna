@@ -10,6 +10,7 @@ import { registerAttachmentsMcpTools } from "./attachments";
 import { registerLabelsMcpTools } from "./labels";
 import { registerCategoryPeriodsMcpTools } from "./category-periods";
 import { registerThirdPartyMcpTools } from "./third-party";
+import { registerBudgetsMcpTools } from "./budgets";
 
 export function registerAllMcpTools(server: McpServer) {
   registerAccountsMcpTools(server);
@@ -23,4 +24,5 @@ export function registerAllMcpTools(server: McpServer) {
   registerLabelsMcpTools(server);
   registerCategoryPeriodsMcpTools(server);
   registerThirdPartyMcpTools(server);
+  registerBudgetsMcpTools(server);
 }

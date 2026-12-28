@@ -11,6 +11,13 @@ export const transactionFields = {
   note: z.string().describe("Judul singkat transaksi (plain text biasa), mis. 'Makan siang' atau 'Gaji Oktober'."),
   date: dateField,
   categoryId: z.string().optional(),
+  budgetId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "ID anggaran (cek list_budgets), hanya utk type=expense. JANGAN diisi kalau user tidak menyebut anggaran: otomatis ikut anggaran bawaan kategorinya, dan saat mengubah transaksi nilai lama dipertahankan. null = sengaja tanpa anggaran."
+    ),
   accountId: z.string().min(1, "Akun wajib diisi").describe("Akun sumber/utama, wajib diisi"),
   transferAccountId: z.string().optional().describe("Akun tujuan, wajib diisi utk type=transfer"),
   description: descriptionField,

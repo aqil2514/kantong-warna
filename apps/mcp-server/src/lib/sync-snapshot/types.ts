@@ -45,6 +45,7 @@ export type Transaction = {
   updatedAt: string | null;
   deletedAt: string | null;
   isCashNeutral: boolean;
+  budgetId: string | null;
 };
 
 export type Debt = {
@@ -142,6 +143,16 @@ export type CategoryPeriod = {
   deletedAt: string | null;
 };
 
+export type Budget = {
+  id: string;
+  name: string;
+  kind: "monthly" | "once";
+  categoryIds: string[];
+  limits: { month: string; amount: number; oneMonth: boolean }[];
+  updatedAt: string | null;
+  deletedAt: string | null;
+};
+
 export type Label = {
   id: string;
   name: string;
@@ -188,6 +199,7 @@ export type SyncSnapshot = {
   investmentPurchases: InvestmentPurchase[];
   investmentSales: InvestmentSale[];
   categoryPeriods: CategoryPeriod[];
+  budgets: Budget[];
   labels: Label[];
   transactionLabels: TransactionLabel[];
   categoryLabels: CategoryLabel[];
