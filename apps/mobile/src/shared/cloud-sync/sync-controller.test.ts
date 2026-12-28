@@ -151,6 +151,35 @@ describe("sync-controller", () => {
     expect(results.filter(Boolean)).toHaveLength(1);
     expect(calls.filter((call) => call === "GET /sync")).toHaveLength(1);
   });
+
+  it("onConfigChanged: status langsung aktif setelah URL/token disimpan, tanpa request", async () => {
+    configured = false;
+    const { calls, impl } = makeFetch();
+    const controller = build(impl);
+    await controller.syncNow();
+    expect(controller.getSnapshot().status).toBe("off");
+
+    configured = true;
+    await controller.onConfigChanged();
+    expect(controller.getSnapshot().status).toBe("idle");
+    expect(calls).toEqual([]);
+
+    configured = false;
+    await controller.onConfigChanged();
+    expect(controller.getSnapshot().status).toBe("off");
+  });
+
+  it("markSynced: mencatat waktu sync manual dan menghapus status gagal", async () => {
+    const { impl } = makeFetch({ fail: true });
+    await db.runAsync("INSERT INTO contacts (id, name) VALUES ('k1', 'Budi')");
+    const controller = build(impl);
+    await controller.syncNow();
+    expect(controller.getSnapshot().status).toBe("error");
+
+    clock += 1_000;
+    await controller.markSynced();
+    expect(controller.getSnapshot()).toMatchObject({ status: "idle", lastSyncAt: clock, lastError: null });
+  });
 });
 
 describe("isFormRoute", () => {
