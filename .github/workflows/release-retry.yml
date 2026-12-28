@@ -6,7 +6,8 @@ name: Retry Release Without Runner
 
 on:
   workflow_run:
-    workflows: ["Release App (Desktop + Android)"]
+    # Entri ini dibaca sebagai pola: "+" pada nama asli tidak cocok secara harfiah, jadi pakai "*".
+    workflows: ["Release App*"]
     types: [completed]
 
 jobs:
