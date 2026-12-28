@@ -25,12 +25,13 @@ export function registerListTransactions(server: McpServer) {
           ),
         categoryId: z.string().optional(),
         contactId: z.string().optional(),
+        budgetId: z.string().optional().describe("Hanya transaksi di anggaran ini (cek list_budgets)"),
         query: z.string().optional().describe("Cari substring (case-insensitive) di note/description"),
         minAmount: z.number().nonnegative().optional(),
         maxAmount: z.number().nonnegative().optional(),
       }),
     },
-    async ({ limit, from, to, type, accountId, transferDirection, categoryId, contactId, query, minAmount, maxAmount }, ctx) => {
+    async ({ limit, from, to, type, accountId, transferDirection, categoryId, contactId, budgetId, query, minAmount, maxAmount }, ctx) => {
       const token = getToken(ctx);
       const snapshot = await fetchFullSnapshot((path) => workerFetch(token, path));
       const transactions = listTransactions(snapshot, {
@@ -42,6 +43,7 @@ export function registerListTransactions(server: McpServer) {
         transferDirection,
         categoryId,
         contactId,
+        budgetId,
         query,
         minAmount,
         maxAmount,
@@ -53,12 +55,15 @@ export function registerListTransactions(server: McpServer) {
         (row) => row.transactionId
       );
 
+      const budgetName = new Map(snapshot.budgets.filter((b) => b.deletedAt === null).map((b) => [b.id, b.name]));
+
       const result = transactions.map((t) => ({
         ...t,
         categoryName: t.categoryId ? (lookup.categoryName.get(t.categoryId) ?? null) : null,
         accountName: t.accountId ? (lookup.accountName.get(t.accountId) ?? null) : null,
         transferAccountName: t.transferAccountId ? (lookup.accountName.get(t.transferAccountId) ?? null) : null,
         contactName: t.contactId ? (lookup.contactName.get(t.contactId) ?? null) : null,
+        budgetName: t.budgetId ? (budgetName.get(t.budgetId) ?? null) : null,
         labelNames: labelNamesByTransactionId.get(t.id) ?? [],
       }));
 

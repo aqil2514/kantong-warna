@@ -12,6 +12,7 @@ export function listTransactions(
     transferDirection?: "from" | "to";
     categoryId?: string;
     contactId?: string;
+    budgetId?: string;
     query?: string;
     minAmount?: number;
     maxAmount?: number;
@@ -32,6 +33,7 @@ export function listTransactions(
     })
     .filter((t) => !options.categoryId || t.categoryId === options.categoryId)
     .filter((t) => !options.contactId || t.contactId === options.contactId)
+    .filter((t) => !options.budgetId || t.budgetId === options.budgetId)
     .filter(
       (t) =>
         !queryLower ||

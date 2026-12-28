@@ -1,6 +1,6 @@
 # Aturan anggaran
 
-Aturan ini berlaku sama di desktop, mobile, dan worker. `budget-rules.ts` disalin di `apps/desktop/src/shared/budgets/`, `apps/mobile/src/shared/budgets/`, dan `apps/worker/src/modules/budgets/`, beserta test-nya. Ubah ketiganya bersamaan. Nomor di bawah dipakai di nama test.
+Aturan ini berlaku sama di desktop, mobile, dan worker. `budget-rules.ts` disalin di `apps/desktop/src/shared/budgets/`, `apps/mobile/src/shared/budgets/`, dan `apps/worker/src/modules/budgets/`, beserta test-nya. MCP punya salinan keempat di `apps/mcp-server/src/lib/budget-rules.ts` yang harus sama persis dengan milik worker (dijaga test). Ubah semuanya bersamaan. Nomor di bawah dipakai di nama test.
 
 ## Anggaran
 

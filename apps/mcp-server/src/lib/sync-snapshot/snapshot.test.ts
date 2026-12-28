@@ -41,6 +41,7 @@ function transaction(overrides: Partial<Transaction> & Pick<Transaction, "id" | 
     source: "manual",
     sourceRef: null,
     isCashNeutral: false,
+    budgetId: null,
     ...overrides,
   };
 }
@@ -58,6 +59,7 @@ function snapshot(overrides: Partial<SyncSnapshot>): SyncSnapshot {
     debtAccounts: [],
     investmentAccounts: [],
     investmentPurchases: [],
+    budgets: [],
     investmentSales: [],
     categoryPeriods: [],
     labels: [],
