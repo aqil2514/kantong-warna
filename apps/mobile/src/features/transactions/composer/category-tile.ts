@@ -1,3 +1,12 @@
+export const TILE_COLORS = ["#7C5CFF", "#FF7A59", "#3FA9F5", "#22B88F", "#F0A417", "#F25C9B", "#5B6ABF"];
+
+// Warna ubin yang tetap untuk satu id, tidak berubah walau daftarnya difilter.
+export function tileColorForId(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return TILE_COLORS[hash % TILE_COLORS.length];
+}
+
 // Kategori tidak punya ikon sendiri; banyak pengguna menaruh emoji di depan nama ("🍔 Makanan"), jadi emoji itu
 // dipakai sebagai ikon ubin. Tanpa emoji, pakai huruf pertama.
 export function splitCategoryName(name: string): { glyph: string; label: string } {

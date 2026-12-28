@@ -1,4 +1,6 @@
-import { FlatList, Text, View } from "react-native";
+import type { ReactElement } from "react";
+import { FlatList, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountListItem as AccountListItemType } from "../types";
 import { groupByAccountGroup } from "../utils/group-by-account-group";
 import { AccountAccordionSection } from "./account-accordion-section";
@@ -6,6 +8,7 @@ import { AccountAccordionSection } from "./account-accordion-section";
 interface AccountListProps {
   accounts: AccountListItemType[];
   isLoading: boolean;
+  header: ReactElement;
   emptyMessage?: string;
   onToggleActive: (id: string, nextIsActive: boolean) => void;
   onEditGroup: (groupId: string) => void;
@@ -14,25 +17,23 @@ interface AccountListProps {
 export function AccountList({
   accounts,
   isLoading,
+  header,
   emptyMessage = "Belum ada akun.",
   onToggleActive,
   onEditGroup,
 }: AccountListProps) {
-  const sections = groupByAccountGroup(accounts);
-
-  if (!isLoading && accounts.length === 0) {
-    return (
-      <View className="flex-1 items-center justify-center px-4">
-        <Text className="text-neutral-500">{emptyMessage}</Text>
-      </View>
-    );
-  }
+  const insets = useSafeAreaInsets();
 
   return (
     <FlatList
-      data={sections}
+      data={groupByAccountGroup(accounts)}
       keyExtractor={(section) => section.id}
-      contentContainerClassName="gap-2 px-4 pb-20 pt-4"
+      // `contentContainerClassName` tidak diterapkan di web, jadi pakai style.
+      contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
+      ListHeaderComponent={header}
+      ListEmptyComponent={
+        isLoading ? undefined : <Text className="py-10 text-center text-neutral-500">{emptyMessage}</Text>
+      }
       renderItem={({ item: section }) => (
         <AccountAccordionSection
           section={section}
