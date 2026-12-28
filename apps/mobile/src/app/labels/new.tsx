@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { LabelForm } from "@/features/labels/form/label-form";
 import { emptyLabelValues } from "@/features/labels/form/values";
@@ -35,20 +34,15 @@ export default function NewLabelPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Label" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        <LabelForm
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-          submitLabel="Tambah Label"
-          error={error}
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <LabelForm
+        title="Tambah label"
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+        submitLabel="Tambah"
+        error={error}
+      />
     </>
   );
 }

@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { View } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenHeader } from "@/components/screen-header";
+import { SearchBox } from "@/components/search-box";
 import { LabelList } from "@/features/labels/content/label-list";
 import { useLabels } from "@/features/labels/content/use-labels";
 
 export default function LabelsPage() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { labels, isLoading } = useLabels();
   const [search, setSearch] = useState("");
 
@@ -19,31 +19,17 @@ export default function LabelsPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Label" }} />
+      <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-1 bg-neutral-50">
-        <View className="border-b border-neutral-100 px-4 py-3">
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Cari label..."
-            className="rounded-md border border-neutral-300 px-3 py-2 text-neutral-900"
-          />
-        </View>
+        <ScreenHeader title="Label" addLabel="Tambah label" onAdd={() => router.push("/labels/new")} />
 
         <LabelList
           labels={filteredLabels}
+          header={<SearchBox label="Cari label" value={search} onChangeText={setSearch} />}
           isLoading={isLoading}
           hasAnyLabel={labels.length > 0}
           onPress={(id) => router.push({ pathname: "/labels/[id]/edit", params: { id } })}
         />
-
-        <Pressable
-          className="absolute right-5 size-14 items-center justify-center rounded-full bg-neutral-900 shadow-lg"
-          style={{ bottom: insets.bottom + 20 }}
-          onPress={() => router.push("/labels/new")}
-        >
-          <Text className="text-2xl text-white">+</Text>
-        </Pressable>
       </View>
     </>
   );

@@ -1,6 +1,7 @@
 import type { LabelFormOutput, LabelFormValues } from "../form/schema";
 
 export interface LabelFormProps {
+  title: string;
   defaultValues: LabelFormValues;
   onSubmit: (values: LabelFormOutput) => void;
   isPending: boolean;
