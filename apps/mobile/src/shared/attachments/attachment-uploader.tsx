@@ -7,7 +7,13 @@ import { useAddAttachment } from "./use-add-attachment";
 import { useDeleteAttachment } from "./use-delete-attachment";
 import { useTransactionAttachments } from "./use-transaction-attachments";
 
-export function AttachmentUploader({ transactionId }: { transactionId: string }) {
+export function AttachmentUploader({
+  transactionId,
+  onCountChange,
+}: {
+  transactionId: string;
+  onCountChange?: (count: number) => void;
+}) {
   const { attachments, refetch } = useTransactionAttachments(transactionId);
   const { addAttachment, isPending: isAdding } = useAddAttachment(transactionId, refetch);
   const { deleteAttachment, isPending: isDeleting } = useDeleteAttachment(transactionId, refetch);
@@ -16,6 +22,10 @@ export function AttachmentUploader({ transactionId }: { transactionId: string })
   useEffect(() => {
     refetch();
   }, [refetch]);
+
+  useEffect(() => {
+    onCountChange?.(attachments.length);
+  }, [attachments.length, onCountChange]);
 
   return (
     <View className="gap-2">

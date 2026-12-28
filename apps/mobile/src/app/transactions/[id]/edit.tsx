@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { StatusBar } from "expo-status-bar";
 import { useDatabase } from "@/lib/database";
-import { TransactionForm, type TransactionFormRef } from "@/features/transactions/form/transaction-form";
+import { TransactionEditor, type TransactionEditorRef } from "@/features/transactions/editor/transaction-editor";
 import type { TransactionFormOutput, TransactionFormValues } from "@/features/transactions/form/schema";
-import { AttachmentUploader } from "@/shared/attachments";
 import { loadEntityLabelNames } from "@/features/labels/entity-labels";
 import {
   DebtEditBlockedError,
@@ -70,7 +69,7 @@ export default function EditTransactionPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const db = useDatabase();
-  const formRef = useRef<TransactionFormRef>(null);
+  const formRef = useRef<TransactionEditorRef>(null);
   const [defaultValues, setDefaultValues] = useState<TransactionFormValues | null>(null);
   // Membuka leg selisih kurs sebuah penjualan valas = mengubah penjualannya (transaksi utama).
   const [mainId, setMainId] = useState(id);
@@ -209,27 +208,22 @@ export default function EditTransactionPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Transaksi" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues && <StatusBar style="light" />}
+      <View className="flex-1 bg-neutral-50">
         {defaultValues && (
-          <>
-            <TransactionForm
-              ref={formRef}
-              defaultValues={defaultValues}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-              submitLabel="Simpan Perubahan"
-              onDelete={handleDelete}
-              transactionId={mainId}
-            />
-            <AttachmentUploader transactionId={mainId} />
-          </>
+          <TransactionEditor
+            key={mainId}
+            ref={formRef}
+            transactionId={mainId}
+            defaultValues={defaultValues}
+            onSubmit={handleSubmit}
+            onDelete={handleDelete}
+            onClose={() => router.back()}
+            isPending={isPending}
+          />
         )}
-      </KeyboardAwareScrollView>
+      </View>
     </>
   );
 }

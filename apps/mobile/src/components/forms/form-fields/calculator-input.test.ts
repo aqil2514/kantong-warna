@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatorValue, formatExpression, pressCalculatorKey } from "./calculator-input";
+import { applyKeypadKey, calculatorValue, formatExpression, pressCalculatorKey } from "./calculator-input";
 
 const type = (keys: string[]) => keys.reduce(pressCalculatorKey, "");
 
@@ -40,5 +40,14 @@ describe("calculatorValue", () => {
 describe("formatExpression", () => {
   it("memisah ribuan, memakai koma desimal, dan memberi spasi operator", () => {
     expect(formatExpression("200000+35000.5/2")).toBe("200.000 + 35.000,5 ÷ 2");
+  });
+});
+
+describe("applyKeypadKey", () => {
+  it("menghapus, mengosongkan, dan menghitung", () => {
+    expect(applyKeypadKey("125", "back")).toBe("12");
+    expect(applyKeypadKey("125", "clear")).toBe("");
+    expect(applyKeypadKey("200+35", "equals")).toBe("235");
+    expect(applyKeypadKey("5/0", "equals")).toBe("5/0");
   });
 });

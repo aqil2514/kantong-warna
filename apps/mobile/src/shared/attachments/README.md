@@ -16,7 +16,7 @@ Awalnya dicoba pendekatan "generate id transaksi sebelum form submit, langsung i
 Solusinya kembali ke pola desktop yang sebenarnya — beda titik keputusan antara create dan edit:
 
 - **Create** (`app/transactions/new.tsx`) — `id` transaksi BELUM ada sampai user menekan "Tambah Transaksi". Lampiran yang dipilih sebelum itu di-stage sebagai `PendingAttachment` murni di state React (`pending-attachment.ts`, `features/transactions/composer/transaction-composer.tsx`, `pending-attachment-thumbnail.tsx`) — render preview langsung dari URI sementara hasil picker, TIDAK disentuh ke folder permanen maupun DB sama sekali. Begitu `INSERT INTO transactions` sukses, baru di-loop `saveAttachmentToTransaction` (`save-pending-attachment.ts`) per item. Kalau user keluar tanpa submit, pending attachment otomatis lenyap bersama unmount komponen — tidak perlu cleanup eksplisit apa pun.
-- **Edit** (`app/transactions/[id]/edit.tsx`) — `id` transaksi sudah pasti ada (baris existing). `AttachmentUploader` (`attachment-uploader.tsx`) immediate-save: attachment yang dipilih LANGSUNG permanen (copy file + insert DB), independen dari tombol "Simpan Perubahan". User yang berubah pikiran hapus manual lewat tombol X di thumbnail.
+- **Edit** (`features/transactions/editor/transaction-editor.tsx`) — `id` transaksi sudah pasti ada (baris existing). `AttachmentUploader` (`attachment-uploader.tsx`) immediate-save: attachment yang dipilih LANGSUNG permanen (copy file + insert DB), independen dari tombol "Simpan". User yang berubah pikiran hapus manual lewat tombol X di thumbnail.
 
 ## Skema
 
