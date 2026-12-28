@@ -49,11 +49,11 @@ export function SortDropdown({ config, value, onChange }: SortDropdownProps) {
   return (
     <>
       <Pressable
-        className="flex-row items-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1.5"
+        className="h-11 min-w-11 flex-row items-center justify-center gap-1 rounded-2xl bg-white px-3"
         accessibilityLabel="Urutkan"
         onPress={handlePresent}
       >
-        <Ionicons name="swap-vertical-outline" size={18} color="#24223F" />
+        <Ionicons name="swap-vertical-outline" size={20} color="#24223F" />
         {value.length > 0 && (
           <View className="min-w-5 items-center rounded-full bg-neutral-900 px-1.5">
             <Text className="text-xs font-medium text-white">{value.length}</Text>

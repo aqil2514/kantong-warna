@@ -2,6 +2,8 @@ import { Pressable, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { Skeleton } from "@/components/skeleton";
 import { TransactionItem } from "@/features/transactions/content/transaction-list-item";
+import { formatRelativeDay } from "@/features/transactions/utils";
+import { toLocalDate } from "@/lib/utils";
 import { useRecentTransactions } from "./use-recent-transactions";
 
 export function RecentTransactions() {
@@ -23,7 +25,11 @@ export function RecentTransactions() {
         <Text className="text-sm text-neutral-500">Belum ada transaksi.</Text>
       ) : (
         transactions.map((transaction) => (
-          <TransactionItem key={transaction.id} transaction={transaction} />
+          <TransactionItem
+            key={transaction.id}
+            transaction={transaction}
+            dateLabel={formatRelativeDay(transaction.date, toLocalDate())}
+          />
         ))
       )}
     </View>

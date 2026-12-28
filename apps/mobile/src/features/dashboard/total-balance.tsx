@@ -28,7 +28,7 @@ export function TotalBalance() {
 
   return (
     <View className="gap-3 rounded-3xl bg-white p-4">
-      <Text className="text-sm font-bold text-neutral-500">Total saldo</Text>
+      <Text className="text-base font-extrabold text-neutral-900">Total saldo</Text>
       {isLoading ? (
         <Skeleton className="h-8 w-48" />
       ) : (

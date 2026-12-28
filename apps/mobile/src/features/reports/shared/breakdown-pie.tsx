@@ -24,6 +24,8 @@ interface BreakdownPieProps {
   // Kunci baris (breakdownRowKey) yang sedang dipilih; null = tidak ada.
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
+  // Teks di lubang donut (mis. "Keluar" dan totalnya).
+  center?: { label: string; value: string };
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -36,7 +38,7 @@ function clamp(value: number, min: number, max: number) {
 // donut dan gerak menonjol irisan di-render ulang per frame lewat listener.
 // Nilai negatif (mis. saldo utang) tidak bisa digambar, jadi hanya baris bertotal
 // positif yang masuk; angka tiap baris tetap ditampilkan penuh di daftar pemanggil.
-export function BreakdownPie({ rows, selectedKey, onSelect }: BreakdownPieProps) {
+export function BreakdownPie({ rows, selectedKey, onSelect, center }: BreakdownPieProps) {
   const positive = rows.filter((row) => row.total > 0);
   const [progress, setProgress] = useState(0);
   // Seberapa jauh tiap irisan sudah menonjol (0..1, bisa sedikit >1 karena pegas).
@@ -144,6 +146,13 @@ export function BreakdownPie({ rows, selectedKey, onSelect }: BreakdownPieProps)
           ));
         })}
       </Svg>
+
+      {center && (
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+          <Text className="text-[11px] text-neutral-600">{center.label}</Text>
+          <Text className="text-[17px] font-extrabold text-neutral-900">{center.value}</Text>
+        </View>
+      )}
 
       {tooltipRow && tooltipPosition && (
         <ChartTooltip

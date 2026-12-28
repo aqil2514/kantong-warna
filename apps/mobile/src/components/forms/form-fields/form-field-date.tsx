@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { Platform, Pressable, Text, View } from "react-native";
 // eslint-disable-next-line import/no-named-as-default
@@ -12,6 +12,8 @@ type FormFieldDateProps<TFieldValues extends FieldValues> = {
   disabled?: boolean;
   // "date" menyimpan "YYYY-MM-DD" tanpa pemilih jam (periode kategori); default "datetime" menyimpan "YYYY-MM-DDTHH:mm".
   mode?: "datetime" | "date";
+  // Mengganti label + kotak isian bawaan dengan pemicu sendiri (mis. chip tanggal di layar tambah transaksi).
+  renderTrigger?: (open: () => void, value: Date) => ReactNode;
 };
 
 // "YYYY-MM-DD" tanpa jam di-parse JS sebagai UTC, tambah T00:00 supaya dibaca sebagai waktu lokal.
@@ -39,6 +41,7 @@ export function FormFieldDate<TFieldValues extends FieldValues>({
   label,
   disabled,
   mode = "datetime",
+  renderTrigger,
 }: FormFieldDateProps<TFieldValues>) {
   const [step, setStep] = useState<"closed" | "pick-date" | "pick-time" | "pick-datetime">(
     "closed"
@@ -52,16 +55,24 @@ export function FormFieldDate<TFieldValues extends FieldValues>({
       render={({ field, fieldState }) => {
         const selectedDate = parseDate(field.value ?? "");
 
+        const open = () => setStep(Platform.OS === "android" ? "pick-date" : "pick-datetime");
+
         return (
-          <View className="gap-2">
-            <Text className="text-sm font-medium text-neutral-700">{label}</Text>
-            <Pressable
-              className="rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
-              disabled={disabled}
-              onPress={() => setStep(Platform.OS === "android" ? "pick-date" : "pick-datetime")}
-            >
-              <Text className="text-neutral-900">{formatLabel(selectedDate, mode)}</Text>
-            </Pressable>
+          <View className={renderTrigger ? undefined : "gap-2"}>
+            {renderTrigger ? (
+              renderTrigger(open, selectedDate)
+            ) : (
+              <>
+                <Text className="text-sm font-medium text-neutral-700">{label}</Text>
+                <Pressable
+                  className="rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
+                  disabled={disabled}
+                  onPress={open}
+                >
+                  <Text className="text-neutral-900">{formatLabel(selectedDate, mode)}</Text>
+                </Pressable>
+              </>
+            )}
 
             {Platform.OS === "android" && step === "pick-date" && (
               <DateTimePicker

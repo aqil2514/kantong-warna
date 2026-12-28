@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { MonthNavigator } from "@/components/month-navigator";
 import { PageHeader } from "@/components/page-header";
-import { TabSwitcher } from "@/components/tab-switcher";
 import { AccountTypeSection } from "@/features/reports/account-type";
 import { BalanceTrendSection } from "@/features/reports/balance-trend";
 import { CashflowSection } from "@/features/reports/cashflow";
@@ -13,9 +12,9 @@ type ReportTab = "cashflow" | "account-type" | "balance-trend" | "category-perio
 
 const REPORT_TABS: { key: ReportTab; label: string }[] = [
   { key: "cashflow", label: "Cashflow" },
-  { key: "account-type", label: "Per Tipe Akun" },
-  { key: "balance-trend", label: "Tren Keuangan" },
-  { key: "category-period", label: "Periode Kategori" },
+  { key: "account-type", label: "Tipe akun" },
+  { key: "balance-trend", label: "Tren" },
+  { key: "category-period", label: "Periode" },
 ];
 
 export default function ReportsPage() {
@@ -32,6 +31,7 @@ export default function ReportsPage() {
             <MonthNavigator
               month={month}
               allowAllTime={false}
+              variant="spread"
               onChange={(next) => next && setMonth(next)}
             />
           ) : (
@@ -39,7 +39,22 @@ export default function ReportsPage() {
           )
         }
       />
-      <TabSwitcher tabs={REPORT_TABS} active={tab} onChange={setTab} />
+      <View className="flex-row gap-1.5 px-5">
+        {REPORT_TABS.map((item) => {
+          const isActive = item.key === tab;
+          return (
+            <Pressable
+              key={item.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              onPress={() => setTab(item.key)}
+              className={`h-10 flex-1 items-center justify-center rounded-full ${isActive ? "bg-navy" : "bg-white"}`}
+            >
+              <Text className={`text-xs font-bold ${isActive ? "text-white" : "text-neutral-900"}`}>{item.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-8">
         {tab === "cashflow" && <CashflowSection month={month} />}
         {tab === "account-type" && <AccountTypeSection />}

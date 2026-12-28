@@ -24,9 +24,19 @@ interface MonthNavigatorProps {
   // false untuk layar yang butuh satu bulan pasti (mis. Laporan): opsi
   // "Semua waktu" tidak ditawarkan.
   allowAllTime?: boolean;
+  // "title": sebagai judul layar. "compact": teks kecil di bawah judul. "spread": panah berkotak di kedua tepi.
+  variant?: "title" | "compact" | "spread";
 }
 
-export function MonthNavigator({ month, onChange, allowAllTime = true }: MonthNavigatorProps) {
+export function MonthNavigator({ month, onChange, allowAllTime = true, variant = "title" }: MonthNavigatorProps) {
+  const isSpread = variant === "spread";
+  const arrowClass = isSpread ? "size-11 items-center justify-center rounded-2xl bg-white" : "p-1";
+  const arrowSize = isSpread ? 20 : variant === "compact" ? 14 : 20;
+  const labelClass = {
+    title: "text-lg font-bold text-neutral-900",
+    compact: "text-[13px] text-neutral-600",
+    spread: "text-xl font-extrabold text-neutral-900",
+  }[variant];
   const pickerRef = useRef<OptionPickerRef>(null);
 
   const options = useMemo(() => {
@@ -41,17 +51,27 @@ export function MonthNavigator({ month, onChange, allowAllTime = true }: MonthNa
   const base = month ?? currentMonth();
 
   return (
-    <View className="flex-row items-center gap-1">
-      <Pressable className="p-1.5" hitSlop={6} onPress={() => onChange(shiftMonth(base, -1))}>
-        <Ionicons name="chevron-back" size={20} color="#24223F" />
+    <View className={`flex-row items-center ${isSpread ? "flex-1 justify-between" : "gap-1"}`}>
+      <Pressable
+        accessibilityLabel="Bulan sebelumnya"
+        className={arrowClass}
+        hitSlop={8}
+        onPress={() => onChange(shiftMonth(base, -1))}
+      >
+        <Ionicons name="chevron-back" size={arrowSize} color="#24223F" />
       </Pressable>
-      <Pressable className="min-w-24 items-center py-1" onPress={() => pickerRef.current?.present()}>
-        <Text className="text-lg font-bold text-neutral-900">
+      <Pressable className="items-center py-1" onPress={() => pickerRef.current?.present()}>
+        <Text className={labelClass}>
           {month ? formatMonth(month) : "Semua waktu"}
         </Text>
       </Pressable>
-      <Pressable className="p-1.5" hitSlop={6} onPress={() => onChange(shiftMonth(base, 1))}>
-        <Ionicons name="chevron-forward" size={20} color="#24223F" />
+      <Pressable
+        accessibilityLabel="Bulan berikutnya"
+        className={arrowClass}
+        hitSlop={8}
+        onPress={() => onChange(shiftMonth(base, 1))}
+      >
+        <Ionicons name="chevron-forward" size={arrowSize} color="#24223F" />
       </Pressable>
       <OptionPicker
         ref={pickerRef}

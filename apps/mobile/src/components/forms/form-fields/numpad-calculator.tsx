@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { evaluateMathInput } from "@/lib/utils";
-
-const OPERATORS = ["+", "-", "*", "/"];
+import { OPERATORS, pressCalculatorKey } from "./calculator-input";
 
 const KEYS = [
   ["7", "8", "9", "/"],
@@ -24,23 +23,7 @@ export function NumpadCalculator({ initialValue, onSubmit }: NumpadCalculatorPro
   const canSubmit = expression !== "" && preview !== null;
 
   function press(key: string) {
-    setExpression((prev) => {
-      const lastChar = prev.slice(-1);
-
-      if (OPERATORS.includes(key)) {
-        if (prev === "" && key !== "-") return prev;
-        if (OPERATORS.includes(lastChar)) return prev.slice(0, -1) + key;
-        return prev + key;
-      }
-
-      if (key === ".") {
-        const lastNumber = prev.split(/[+\-*/]/).pop() ?? "";
-        if (lastNumber.includes(".")) return prev;
-        return prev + (lastNumber === "" ? "0." : ".");
-      }
-
-      return prev + key;
-    });
+    setExpression((prev) => pressCalculatorKey(prev, key));
   }
 
   function backspace() {

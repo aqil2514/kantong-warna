@@ -13,4 +13,6 @@ export interface TransactionListItem {
   hasAttachment: boolean;
   // Label efektif (milik transaksi, atau kategorinya kalau kosong). Hanya diisi oleh daftar Transaksi.
   labels?: string[];
+  // false untuk baris netral kas atau dana pihak ketiga; hanya diisi oleh daftar Transaksi (dipakai total harian).
+  countsInCashflow?: boolean;
 }
