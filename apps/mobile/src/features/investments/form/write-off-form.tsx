@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
 import { FormFieldDate, FormFieldNumber, FormFieldText } from "@/components/forms/form-fields";
-import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
-import { formatUnit } from "../content/pl";
+import { formatCurrency } from "@/lib/utils";
+import { HoldingCard } from "../content/holding-card";
 import { SellAllCheckbox } from "./sell-all-checkbox";
 import { writeOffFormSchema, type WriteOffFormOutput, type WriteOffFormValues } from "./schema";
 
 type WriteOffFormProps = {
   defaultValues: WriteOffFormValues;
+  accountName: string;
   unitLabel: string;
   remainingUnit: number;
   averageCost: number;
@@ -17,7 +18,7 @@ type WriteOffFormProps = {
   isPending: boolean;
 };
 
-type FieldsProps = Pick<WriteOffFormProps, "unitLabel" | "remainingUnit" | "averageCost"> & {
+type FieldsProps = Pick<WriteOffFormProps, "accountName" | "unitLabel" | "remainingUnit" | "averageCost"> & {
   form: UseFormReturn<WriteOffFormValues, unknown, WriteOffFormOutput>;
 };
 
@@ -28,14 +29,15 @@ export function WriteOffForm({ defaultValues, onSubmit, isPending, ...rest }: Wr
       defaultValues={defaultValues}
       onSubmit={onSubmit}
       isPending={isPending}
-      submitLabel="Simpan Write-off"
+      submitLabel="Simpan write-off"
+      screenTitle="Write-off unit"
     >
       {(form) => <WriteOffFormFields form={form} {...rest} />}
     </BaseForm>
   );
 }
 
-function WriteOffFormFields({ form, unitLabel, remainingUnit, averageCost }: FieldsProps) {
+function WriteOffFormFields({ form, accountName, unitLabel, remainingUnit, averageCost }: FieldsProps) {
   const unit = useWatch({ control: form.control, name: "unit" });
   const [writeOffAll, setWriteOffAll] = useState(false);
   const unitName = unitLabel || "unit";
@@ -50,10 +52,14 @@ function WriteOffFormFields({ form, unitLabel, remainingUnit, averageCost }: Fie
 
   return (
     <>
-      <Text className="text-sm text-neutral-500">
-        Sisa yang bisa dihapus: {formatUnit(remainingUnit)} {unitName} · Average cost {formatCurrencyPrecise(averageCost)}
-      </Text>
-      <Text className="-mt-2 text-xs text-neutral-500">
+      <HoldingCard
+        accountName={accountName}
+        action="dihapus"
+        remainingUnit={remainingUnit}
+        unitLabel={unitLabel}
+        averageCost={averageCost}
+      />
+      <Text className="text-xs leading-5 text-neutral-600">
         Untuk unit yang hilang tanpa uang masuk (hibah keluar, delisting). Dicatat sebagai pengeluaran di akun
         investasi ini, tanpa menyentuh kas.
       </Text>
@@ -73,9 +79,11 @@ function WriteOffFormFields({ form, unitLabel, remainingUnit, averageCost }: Fie
         onChange={handleWriteOffAll}
       />
       {loss != null && (
-        <Text className="-mt-2 text-xs text-neutral-500">
-          {`Kerugian diakui ${formatCurrency(loss)} (average cost × unit), dihitung otomatis.`}
-        </Text>
+        <View className="rounded-[18px] bg-red-100 px-3.5 py-3">
+          <Text className="text-[13px] font-bold text-red-700">
+            {`Kerugian diakui ${formatCurrency(loss)} (average cost × unit), dihitung otomatis.`}
+          </Text>
+        </View>
       )}
 
       <FormFieldDate form={form} name="date" label="Tanggal" />

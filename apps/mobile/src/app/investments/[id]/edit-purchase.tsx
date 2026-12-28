@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert, Pressable, Text } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { ChevronRight, ReceiptText } from "lucide-react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { EditPurchaseForm } from "@/features/investments/form/edit-purchase-form";
 import { computePricePerUnit } from "@/features/investments/form/derive-purchase";
@@ -87,37 +88,40 @@ export default function EditInvestmentPurchasePage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Pembelian" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues ? (
-          <EditPurchaseForm
-            defaultValues={defaultValues}
-            unitLabel={unitLabel}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-          />
-        ) : (
-          <Text className="text-neutral-500">Memuat...</Text>
-        )}
-
-        {purchase?.transactionId && (
-          <Pressable
-            className="items-center rounded-md border border-neutral-300 px-4 py-3"
-            onPress={() =>
-              router.push({ pathname: "/transactions/[id]/edit", params: { id: purchase.transactionId as string } })
-            }
-          >
-            <Text className="text-sm font-medium text-neutral-900">Buka transaksi terkait</Text>
-            <Text className="mt-0.5 text-center text-xs text-neutral-500">
-              Untuk mengubah nominal, tanggal, atau menghapus pembelian ini.
-            </Text>
-          </Pressable>
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <EditPurchaseForm
+          defaultValues={defaultValues}
+          unitLabel={unitLabel}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          top={
+            purchase?.transactionId ? (
+              <View className="gap-1.5">
+                <Pressable
+                  accessibilityRole="button"
+                  className="min-h-[52px] flex-row items-center gap-3 rounded-[20px] bg-white px-3.5"
+                  onPress={() =>
+                    router.push({ pathname: "/transactions/[id]/edit", params: { id: purchase.transactionId as string } })
+                  }
+                >
+                  <ReceiptText size={20} color="#7C5CFF" />
+                  <Text className="flex-1 text-sm font-bold text-neutral-900">Buka transaksi terkait</Text>
+                  <ChevronRight size={16} color="#5F5D79" />
+                </Pressable>
+                <Text className="text-xs text-neutral-600">
+                  Untuk mengubah nominal, tanggal, atau menghapus pembelian ini.
+                </Text>
+              </View>
+            ) : null
+          }
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit pembelian" />
+          <Text className="px-5 text-neutral-500">Memuat...</Text>
+        </View>
+      )}
     </>
   );
 }

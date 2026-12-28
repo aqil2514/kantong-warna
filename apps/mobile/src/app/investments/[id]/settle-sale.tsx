@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { Alert, Text } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { BaseForm } from "@/components/forms/base-form";
 import { FormFieldSelect } from "@/components/forms/form-fields";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
 import { formatSignedCurrency, formatUnit } from "@/features/investments/content/pl";
@@ -86,44 +86,47 @@ export default function SettleInvestmentSalePage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Settle Penjualan" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        {sale ? (
-          <>
-            <Text className="text-sm text-neutral-900">
-              {formatUnit(sale.unit)} {sale.unitLabel || "unit"} × {formatCurrencyPrecise(sale.pricePerUnit)} ={" "}
-              {formatCurrency(proceeds)}
-            </Text>
-            <Text className="text-xs text-neutral-500">
-              Dengan average cost saat ini ({formatCurrencyPrecise(sale.averageCost)}), Realized P/L ={" "}
-              {formatSignedCurrency(realizedPl)}. Angka final dikunci saat disimpan.
-            </Text>
-            <BaseForm
-              schema={settleSaleFormSchema}
-              defaultValues={DEFAULT_VALUES}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-              submitLabel="Settle"
-            >
-              {(form) => (
-                <FormFieldSelect
-                  form={form}
-                  name="cash_account_id"
-                  label="Akun Kas Tujuan"
-                  placeholder={cashAccountOptions.length === 0 ? "Belum ada akun kas aktif" : "Pilih akun kas"}
-                  options={cashAccountOptions}
-                />
-              )}
-            </BaseForm>
-          </>
-        ) : (
-          <Text className="text-neutral-500">Memuat...</Text>
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {sale ? (
+        <BaseForm
+          schema={settleSaleFormSchema}
+          defaultValues={DEFAULT_VALUES}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Settle"
+          screenTitle="Settle penjualan"
+        >
+          {(form) => (
+            <>
+              <View className="rounded-[26px] bg-navy px-[18px] py-4">
+                <Text className="text-xs text-white/70">
+                  {formatUnit(sale.unit)} {sale.unitLabel || "unit"} × {formatCurrencyPrecise(sale.pricePerUnit)}
+                </Text>
+                <Text className="text-3xl font-extrabold text-white">{formatCurrency(proceeds)}</Text>
+                <Text className={`text-[13px] font-bold ${realizedPl < 0 ? "text-red-200" : "text-emerald-100"}`}>
+                  {realizedPl < 0 ? "Rugi" : "Untung"} {formatSignedCurrency(realizedPl)}
+                </Text>
+              </View>
+              <Text className="text-xs leading-5 text-neutral-600">
+                Dihitung dari average cost saat ini ({formatCurrencyPrecise(sale.averageCost)}). Angka final dikunci saat
+                disimpan.
+              </Text>
+              <FormFieldSelect
+                form={form}
+                name="cash_account_id"
+                label="Akun Kas Tujuan"
+                placeholder={cashAccountOptions.length === 0 ? "Belum ada akun kas aktif" : "Pilih akun kas"}
+                options={cashAccountOptions}
+              />
+            </>
+          )}
+        </BaseForm>
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Settle penjualan" />
+          <Text className="px-5 text-neutral-500">Memuat...</Text>
+        </View>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { Text, TextInput, View } from "react-native";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
+import { CARD_LABEL_CLASS, useCardStyle } from "../card-style";
 
 type FormFieldTextProps<TFieldValues extends FieldValues> = {
   form: UseFormReturn<TFieldValues>;
@@ -29,6 +30,7 @@ export function FormFieldText<TFieldValues extends FieldValues>({
   inBottomSheet,
 }: FormFieldTextProps<TFieldValues>) {
   const Input = inBottomSheet ? BottomSheetTextInput : TextInput;
+  const card = useCardStyle();
 
   return (
     <Controller
@@ -36,7 +38,7 @@ export function FormFieldText<TFieldValues extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <View className="gap-2">
-          <Text className="text-sm font-medium text-neutral-700">{label}</Text>
+          <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>
           <Input
             value={field.value ?? ""}
             onChangeText={field.onChange}
@@ -47,7 +49,9 @@ export function FormFieldText<TFieldValues extends FieldValues>({
             multiline={multiline}
             textAlignVertical={multiline ? "top" : "center"}
             className={
-              multiline
+              card
+                ? `rounded-2xl bg-white px-3.5 py-3 text-sm font-semibold text-neutral-900 ${multiline ? "min-h-24" : "min-h-[46px]"}`
+                : multiline
                 ? "min-h-24 rounded-md border border-neutral-300 px-3 py-2 text-neutral-900"
                 : "rounded-md border border-neutral-300 px-3 py-2 text-neutral-900"
             }

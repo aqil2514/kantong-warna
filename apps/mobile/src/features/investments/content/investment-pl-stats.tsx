@@ -1,9 +1,9 @@
-import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Text, View } from "react-native";
+import { PillButton } from "@/components/pill-button";
 import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
 import type { InvestmentAccountSummary } from "@/shared/investments";
-import { computePl, formatAgo, formatSignedCurrency } from "./pl";
-import { StatItem } from "./stat-item";
+import { computePl, formatAgo, formatPercent, formatSignedCurrency } from "./pl";
+import { StatTile } from "./stat-tile";
 
 export function InvestmentPlStats({
   account,
@@ -14,32 +14,27 @@ export function InvestmentPlStats({
   averageCost: number | null;
   onPressUpdateMarketValue: () => void;
 }) {
-  const { pl, percent, toneClass } = computePl(account.currentMarketValue, account.balance);
+  const { pl, percent } = computePl(account.currentMarketValue, account.balance);
 
   return (
-    <View className="rounded-3xl border border-neutral-100 bg-white px-4 py-2">
-      <View className="flex-row flex-wrap">
-        <View className="w-1/2 gap-0.5 py-2 pr-2">
-          <View className="flex-row items-center gap-1">
-            <Text className="text-xs text-neutral-500">Nilai Pasar Terkini</Text>
-            <Pressable onPress={onPressUpdateMarketValue} hitSlop={8}>
-              <Ionicons name="create-outline" size={14} color="#77758F" />
-            </Pressable>
-          </View>
-          <Text className="font-medium text-neutral-900">{formatCurrency(account.currentMarketValue)}</Text>
+    <>
+      <View className="rounded-[26px] bg-navy px-[18px] py-4">
+        <Text className="text-xs text-white/70">Nilai pasar · modal {formatCurrency(account.balance)}</Text>
+        <Text className="text-3xl font-extrabold text-white">{formatCurrency(account.currentMarketValue)}</Text>
+        <Text className={`text-[13px] font-bold ${pl < 0 ? "text-red-200" : "text-emerald-100"}`}>
+          {formatSignedCurrency(pl)} ({formatPercent(percent)})
+        </Text>
+        <View className="mt-2.5">
+          <PillButton label="Perbarui nilai pasar" variant="light" onPress={onPressUpdateMarketValue} />
         </View>
-        <StatItem label="Unrealized P/L" value={formatSignedCurrency(pl)} toneClass={toneClass} />
-        <StatItem
-          label="P/L (% posisi aktif)"
-          value={`${pl >= 0 ? "+" : ""}${percent.toFixed(2)}%`}
-          toneClass={toneClass}
-        />
-        <StatItem
-          label={`Average Cost / ${account.unitLabel}`}
+      </View>
+      <View className="flex-row gap-2">
+        <StatTile
+          label={`Rata-rata beli / ${account.unitLabel || "unit"}`}
           value={averageCost != null ? formatCurrencyPrecise(averageCost) : "—"}
         />
-        <StatItem label="Nilai Pasar Diupdate" value={formatAgo(account.marketValueUpdatedAt)} />
+        <StatTile label="Nilai pasar diperbarui" value={formatAgo(account.marketValueUpdatedAt)} />
       </View>
-    </View>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
+import { CARD_LABEL_CLASS, useCardStyle } from "../card-style";
 
 type FormFieldToggleGroupOption = {
   value: string;
@@ -21,28 +22,36 @@ export function FormFieldToggleGroup<TFieldValues extends FieldValues>({
   options,
   disabled,
 }: FormFieldToggleGroupProps<TFieldValues>) {
+  const card = useCardStyle();
+
   return (
     <Controller
       control={form.control}
       name={name}
       render={({ field, fieldState }) => (
         <View className="gap-2">
-          {label && <Text className="text-sm font-medium text-neutral-700">{label}</Text>}
-          <View className="flex-row gap-2">
+          {label && <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>}
+          <View className={card ? "flex-row gap-1 rounded-[21px] bg-neutral-200 p-[3px]" : "flex-row gap-2"}>
             {options.map((option) => {
               const isActive = field.value === option.value;
               return (
                 <Pressable
                   key={option.value}
                   className={
-                    isActive
+                    card
+                      ? `h-10 flex-1 items-center justify-center rounded-[18px] ${isActive ? "bg-white" : ""}`
+                      : isActive
                       ? "flex-1 items-center rounded-md border border-neutral-900 bg-neutral-900 py-2.5"
                       : "flex-1 items-center rounded-md border border-neutral-300 py-2.5"
                   }
                   disabled={disabled}
                   onPress={() => field.onChange(option.value)}
                 >
-                  <Text className={isActive ? "font-medium text-white" : "text-neutral-900"}>
+                  <Text
+                    className={
+                      card ? "text-xs font-bold text-neutral-900" : isActive ? "font-medium text-white" : "text-neutral-900"
+                    }
+                  >
                     {option.label}
                   </Text>
                 </Pressable>

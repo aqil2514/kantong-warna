@@ -27,6 +27,7 @@ const PRICE_MODE_OPTIONS = [
 ];
 
 type PurchaseFormProps = {
+  accountName?: string;
   defaultValues: PurchaseFormValues;
   cashAccountOptions: { value: string; label: string }[];
   unitLabel: string;
@@ -34,7 +35,7 @@ type PurchaseFormProps = {
   isPending: boolean;
 };
 
-export function PurchaseForm({ defaultValues, cashAccountOptions, unitLabel, onSubmit, isPending }: PurchaseFormProps) {
+export function PurchaseForm({ accountName, defaultValues, cashAccountOptions, unitLabel, onSubmit, isPending }: PurchaseFormProps) {
   return (
     <BaseForm
       schema={purchaseFormSchema}
@@ -42,8 +43,14 @@ export function PurchaseForm({ defaultValues, cashAccountOptions, unitLabel, onS
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel="Simpan"
+      screenTitle="Catat pembelian"
     >
-      {(form) => <PurchaseFormFields form={form} cashAccountOptions={cashAccountOptions} unitLabel={unitLabel} />}
+      {(form) => (
+        <>
+          {accountName && <Text className="text-xs text-neutral-600">Akun: {accountName}</Text>}
+          <PurchaseFormFields form={form} cashAccountOptions={cashAccountOptions} unitLabel={unitLabel} />
+        </>
+      )}
     </BaseForm>
   );
 }

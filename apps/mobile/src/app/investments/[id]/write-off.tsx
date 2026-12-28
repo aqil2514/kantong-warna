@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { toLocalDateTime } from "@/lib/utils/local-datetime";
-import { Alert, Text } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { WriteOffForm } from "@/features/investments/form/write-off-form";
 import type { WriteOffFormOutput, WriteOffFormValues } from "@/features/investments/form/schema";
@@ -72,28 +72,23 @@ export default function WriteOffInvestmentPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Write-off Unit" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        {holding ? (
-          <>
-            <Text className="text-sm text-neutral-500">Akun: {holding.name}</Text>
-            <WriteOffForm
-              defaultValues={defaultValues}
-              unitLabel={holding.unitLabel}
-              remainingUnit={holding.remainingUnit}
-              averageCost={holding.averageCost}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-            />
-          </>
-        ) : (
-          <Text className="text-neutral-500">Memuat...</Text>
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {holding ? (
+        <WriteOffForm
+          accountName={holding.name}
+          defaultValues={defaultValues}
+          unitLabel={holding.unitLabel}
+          remainingUnit={holding.remainingUnit}
+          averageCost={holding.averageCost}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Write-off unit" />
+          <Text className="px-5 text-neutral-500">Memuat...</Text>
+        </View>
+      )}
     </>
   );
 }

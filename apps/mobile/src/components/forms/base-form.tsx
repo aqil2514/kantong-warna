@@ -9,6 +9,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ZodType } from "zod";
 import { Pressable, Text, View } from "react-native";
+import { FormScreen } from "./form-screen";
 
 interface BaseFormProps<TInput extends FieldValues, TOutput> {
   schema: ZodType<TOutput, TInput>;
@@ -16,6 +17,8 @@ interface BaseFormProps<TInput extends FieldValues, TOutput> {
   onSubmit: (values: TOutput) => void;
   isPending: boolean;
   submitLabel?: string;
+  // Diisi: form jadi satu layar penuh gaya desain baru (FormScreen) dengan judul ini.
+  screenTitle?: string;
   renderFooter?: (submit: () => void) => ReactNode;
   children: (form: UseFormReturn<TInput, unknown, TOutput>) => ReactNode;
 }
@@ -26,6 +29,7 @@ export function BaseForm<TInput extends FieldValues, TOutput>({
   onSubmit,
   isPending,
   submitLabel = "Simpan",
+  screenTitle,
   renderFooter,
   children,
 }: BaseFormProps<TInput, TOutput>) {
@@ -40,6 +44,16 @@ export function BaseForm<TInput extends FieldValues, TOutput>({
   }, [defaultValues]);
 
   const submit = form.handleSubmit(onSubmit);
+
+  if (screenTitle) {
+    return (
+      <FormProvider {...form}>
+        <FormScreen title={screenTitle} submitLabel={submitLabel} onSubmit={() => submit()} isPending={isPending}>
+          {children(form)}
+        </FormScreen>
+      </FormProvider>
+    );
+  }
 
   return (
     <FormProvider {...form}>

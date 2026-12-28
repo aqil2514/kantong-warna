@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Text } from "react-native";
+import { Alert } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { PurchaseForm } from "@/features/investments/form/purchase-form";
 import { derivePurchase } from "@/features/investments/form/derive-purchase";
@@ -58,21 +57,15 @@ export default function NewInvestmentPurchasePage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Catat Pembelian" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        {account && <Text className="text-sm text-neutral-500">Akun: {account.name}</Text>}
-        <PurchaseForm
-          defaultValues={defaultValues}
-          cashAccountOptions={cashAccountOptions}
-          unitLabel={account?.unitLabel ?? ""}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <PurchaseForm
+        accountName={account?.name}
+        defaultValues={defaultValues}
+        cashAccountOptions={cashAccountOptions}
+        unitLabel={account?.unitLabel ?? ""}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+      />
     </>
   );
 }

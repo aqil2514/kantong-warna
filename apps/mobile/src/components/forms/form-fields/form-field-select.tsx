@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
 import { OptionPicker, type OptionPickerRef } from "@/components/query/shared/option-picker";
+import { CARD_LABEL_CLASS, useCardStyle } from "../card-style";
 
 // Pencarian hanya muncul di daftar yang cukup panjang; untuk pilihan
 // pendek (mis. Jenis, 2-3 opsi) kolom cari cuma memakan ruang.
@@ -39,6 +40,7 @@ export function FormFieldSelect<TFieldValues extends FieldValues>({
   disabled = false,
 }: FormFieldSelectProps<TFieldValues>) {
   const pickerRef = useRef<OptionPickerRef>(null);
+  const card = useCardStyle();
 
   const pickerOptions = allowClear
     ? [{ value: "", label: clearLabel }, ...options]
@@ -53,15 +55,22 @@ export function FormFieldSelect<TFieldValues extends FieldValues>({
 
         return (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-neutral-700">{label}</Text>
+            <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>
             <Pressable
-              className="rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
+              className={
+                card
+                  ? "min-h-[46px] flex-row items-center justify-between rounded-2xl bg-white px-3.5 disabled:opacity-50"
+                  : "rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
+              }
               disabled={disabled}
               onPress={() => pickerRef.current?.present()}
             >
-              <Text className={selected ? "text-neutral-900" : "text-neutral-400"}>
+              <Text
+                className={`${selected ? "text-neutral-900" : "text-neutral-400"} ${card ? "text-sm font-semibold" : ""}`}
+              >
                 {selected?.label ?? placeholder}
               </Text>
+              {card && <Text className="text-neutral-600">▾</Text>}
             </Pressable>
             <OptionPicker
               ref={pickerRef}

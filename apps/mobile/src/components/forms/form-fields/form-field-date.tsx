@@ -4,6 +4,7 @@ import { Platform, Pressable, Text, View } from "react-native";
 // eslint-disable-next-line import/no-named-as-default
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { toLocalDate, toLocalDateTime } from "@/lib/utils/local-datetime";
+import { CARD_LABEL_CLASS, useCardStyle } from "../card-style";
 
 type FormFieldDateProps<TFieldValues extends FieldValues> = {
   form: UseFormReturn<TFieldValues>;
@@ -47,6 +48,7 @@ export function FormFieldDate<TFieldValues extends FieldValues>({
     "closed"
   );
   const [pendingDate, setPendingDate] = useState<Date | null>(null);
+  const card = useCardStyle();
 
   return (
     <Controller
@@ -63,13 +65,19 @@ export function FormFieldDate<TFieldValues extends FieldValues>({
               renderTrigger(open, selectedDate)
             ) : (
               <>
-                <Text className="text-sm font-medium text-neutral-700">{label}</Text>
+                <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>
                 <Pressable
-                  className="rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
+                  className={
+                    card
+                      ? "min-h-[46px] justify-center rounded-2xl bg-white px-3.5 disabled:opacity-50"
+                      : "rounded-md border border-neutral-300 px-3 py-2 disabled:opacity-50"
+                  }
                   disabled={disabled}
                   onPress={open}
                 >
-                  <Text className="text-neutral-900">{formatLabel(selectedDate, mode)}</Text>
+                  <Text className={card ? "text-sm font-semibold text-neutral-900" : "text-neutral-900"}>
+                    {formatLabel(selectedDate, mode)}
+                  </Text>
                 </Pressable>
               </>
             )}

@@ -10,6 +10,10 @@ export function formatSignedCurrency(amount: number): string {
   return amount < 0 ? `-${formatCurrency(-amount)}` : `+${formatCurrency(amount)}`;
 }
 
+export function formatPercent(percent: number): string {
+  return `${percent >= 0 ? "+" : ""}${percent.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+}
+
 export function formatUnit(value: number | null): string {
   if (value == null) return "—";
   return value.toLocaleString("id-ID", { maximumFractionDigits: 4 });

@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
+import { PillButton } from "@/components/pill-button";
 
 type InvestmentActionsProps = {
   onPressPurchase: () => void;
@@ -9,15 +10,15 @@ type InvestmentActionsProps = {
 export function InvestmentActions({ onPressPurchase, onPressSell, onPressWriteOff }: InvestmentActionsProps) {
   return (
     <View className="flex-row gap-2">
-      <Pressable className="flex-1 items-center rounded-md border border-neutral-300 py-2" onPress={onPressPurchase}>
-        <Text className="text-sm font-medium text-neutral-900">Catat Pembelian</Text>
-      </Pressable>
-      <Pressable className="flex-1 items-center rounded-md border border-neutral-300 py-2" onPress={onPressSell}>
-        <Text className="text-sm font-medium text-neutral-900">Jual</Text>
-      </Pressable>
-      <Pressable className="flex-1 items-center rounded-md border border-neutral-300 py-2" onPress={onPressWriteOff}>
-        <Text className="text-sm font-medium text-neutral-900">Write-off</Text>
-      </Pressable>
+      <View className="flex-1">
+        <PillButton label="Beli" variant="primary" onPress={onPressPurchase} />
+      </View>
+      <View className="flex-1">
+        <PillButton label="Jual" onPress={onPressSell} />
+      </View>
+      <View className="flex-1">
+        <PillButton label="Write-off" variant="danger" onPress={onPressWriteOff} />
+      </View>
     </View>
   );
 }
