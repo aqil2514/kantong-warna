@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TransactionHeader } from "@/features/transactions/header";
 import { TransactionList } from "@/features/transactions/content";
 import { TransactionSummary } from "@/features/transactions/content/transaction-summary";
@@ -31,8 +29,6 @@ function formatDay(day: string): string {
 }
 
 export default function TransactionsPage() {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TransactionTab>("daily");
   const [month, setMonth] = useState<string | null>(() => toLocalDate().slice(0, 7));
   const [filters, setFilters] = useState<FilterConfig[]>([]);
@@ -87,14 +83,6 @@ export default function TransactionsPage() {
           onSelectDate={handleSelectDate}
         />
       )}
-
-      <Pressable
-        className="absolute right-5 size-14 items-center justify-center rounded-full bg-neutral-900 shadow-lg"
-        style={{ bottom: insets.bottom + 20 }}
-        onPress={() => router.push("/transactions/new")}
-      >
-        <Text className="text-2xl text-white">+</Text>
-      </Pressable>
     </View>
   );
 }

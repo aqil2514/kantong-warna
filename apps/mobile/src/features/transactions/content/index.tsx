@@ -23,7 +23,7 @@ export function TransactionList({ transactions, isLoading }: TransactionListProp
     <SectionList
       sections={sections}
       keyExtractor={(item) => item.id}
-      contentContainerClassName="px-4 pb-4"
+      contentContainerClassName="px-4 pb-8"
       renderSectionHeader={({ section }) => (
         <Text className="bg-neutral-50 py-2 text-sm font-bold text-neutral-500">
           {formatDateLabel(section.title)}
