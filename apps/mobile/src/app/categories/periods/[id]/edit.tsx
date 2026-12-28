@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
+import { ScreenHeader } from "@/components/screen-header";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { CategoryPeriodForm } from "@/features/categories/period/form/period-form";
 import type {
@@ -84,22 +84,21 @@ export default function EditCategoryPeriodPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Periode" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <CategoryPeriodForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-            submitLabel="Simpan Perubahan"
-            onDelete={handleDelete}
-          />
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <CategoryPeriodForm
+          screenTitle="Edit periode"
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          onDelete={handleDelete}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit periode" />
+        </View>
+      )}
     </>
   );
 }

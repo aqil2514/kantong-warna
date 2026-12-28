@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { AccountForm } from "@/features/accounts/form/account-form";
 import { emptyAccountValues } from "@/features/accounts/form/values";
@@ -67,19 +66,14 @@ export default function NewAccountPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Akun" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        <AccountForm
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-          submitLabel="Tambah"
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <AccountForm
+        screenTitle="Tambah"
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+        submitLabel="Tambah"
+      />
     </>
   );
 }

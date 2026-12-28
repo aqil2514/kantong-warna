@@ -19,6 +19,8 @@ interface BaseFormProps<TInput extends FieldValues, TOutput> {
   submitLabel?: string;
   // Diisi: form jadi satu layar penuh gaya desain baru (FormScreen) dengan judul ini.
   screenTitle?: string;
+  // Tombol Hapus di samping Simpan pada layar penuh.
+  onDelete?: () => void;
   renderFooter?: (submit: () => void) => ReactNode;
   children: (form: UseFormReturn<TInput, unknown, TOutput>) => ReactNode;
 }
@@ -30,6 +32,7 @@ export function BaseForm<TInput extends FieldValues, TOutput>({
   isPending,
   submitLabel = "Simpan",
   screenTitle,
+  onDelete,
   renderFooter,
   children,
 }: BaseFormProps<TInput, TOutput>) {
@@ -48,7 +51,7 @@ export function BaseForm<TInput extends FieldValues, TOutput>({
   if (screenTitle) {
     return (
       <FormProvider {...form}>
-        <FormScreen title={screenTitle} submitLabel={submitLabel} onSubmit={() => submit()} isPending={isPending}>
+        <FormScreen title={screenTitle} submitLabel={submitLabel} onSubmit={() => submit()} isPending={isPending} onDelete={onDelete}>
           {children(form)}
         </FormScreen>
       </FormProvider>

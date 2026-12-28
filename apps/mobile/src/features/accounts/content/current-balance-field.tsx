@@ -10,27 +10,31 @@ function formatGrouped(digits: string): string {
 }
 
 interface CurrentBalanceFieldProps {
+  title: string;
   value: string;
   onChangeText: (digits: string) => void;
 }
 
-export function CurrentBalanceField({ value, onChangeText }: CurrentBalanceFieldProps) {
+// Kartu saldo di layar edit akun kas: angkanya bisa diubah untuk koreksi.
+export function CurrentBalanceField({ title, value, onChangeText }: CurrentBalanceFieldProps) {
   return (
-    <View className="gap-2">
-      <Text className="text-sm font-medium text-neutral-700">Saldo Terkini</Text>
-      <View className="flex-row items-center rounded-md border border-neutral-300">
-        <Text className="pl-3 text-neutral-500">Rp</Text>
+    <View className="rounded-[26px] bg-navy px-[18px] py-4">
+      <Text className="text-xs" style={{ color: "#C9C7E4" }}>
+        {title}
+      </Text>
+      <View className="flex-row items-center gap-1">
+        <Text className="text-lg font-extrabold text-white">Rp</Text>
         <TextInput
+          accessibilityLabel="Saldo terkini"
           keyboardType="numeric"
           value={formatGrouped(value)}
           onChangeText={(text) => onChangeText(toDigitsOnly(text))}
           selectTextOnFocus
-          className="flex-1 px-3 py-2 text-neutral-900"
+          className="flex-1 py-1 text-[32px] font-extrabold text-white"
         />
       </View>
-      <Text className="text-xs text-neutral-500">
-        Ubah nilai ini untuk mengoreksi saldo lewat transaksi penyesuaian, bukan mengedit riwayat
-        transaksi satu-satu.
+      <Text className="text-xs" style={{ color: "#C9C7E4" }}>
+        Ubah angka ini untuk mengoreksi saldo lewat transaksi penyesuaian.
       </Text>
     </View>
   );

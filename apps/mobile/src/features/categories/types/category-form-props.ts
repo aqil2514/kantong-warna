@@ -1,6 +1,7 @@
 import { CategoryFormOutput, CategoryFormValues } from "../form/schema";
 
 export interface CategoryFormProps {
+  screenTitle: string;
   defaultValues: CategoryFormValues;
   onSubmit: (values: CategoryFormOutput) => void;
   isPending: boolean;

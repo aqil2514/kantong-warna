@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { AccountForm } from "@/features/accounts/form/account-form";
 import type { AccountFormOutput, AccountFormValues } from "@/features/accounts/form/schema";
@@ -11,6 +10,8 @@ import { correctAccountBalance } from "@/features/accounts/correct-account-balan
 import { upsertInvestmentAccount } from "@/features/accounts/upsert-investment-account";
 import { upsertForexAccount } from "@/features/accounts/upsert-forex-account";
 import { applyEntityLabels, loadEntityLabelNames } from "@/features/labels/entity-labels";
+import { ScreenHeader } from "@/components/screen-header";
+import { formatCurrency } from "@/lib/utils";
 
 const CURRENT_BALANCE_SQL = `
   SELECT
@@ -27,6 +28,14 @@ const CURRENT_BALANCE_SQL = `
   FROM accounts
   WHERE accounts.id = ?
 `;
+
+const LOCKED_BALANCE_NOTE = {
+  debt: "Mengikuti riwayat piutang/utang. Perbaiki lewat transaksi transfer atau betulkan transaksi penyebabnya.",
+  investment:
+    "Modal mengikuti riwayat beli/jual unit. Unit kurang: Catat Pembelian “Tanpa kas”. Unit berlebih: Write-off. Keduanya di layar Investasi.",
+  third_party: "Mengikuti riwayat titip/ambil/pindah. Perbaiki lewat layar Dana Pihak Ketiga.",
+  forex: "Modal mengikuti riwayat beli/jual valas. Catat lewat layar Valas.",
+} as const;
 
 interface AccountRow {
   name: string;
@@ -290,55 +299,42 @@ export default function EditAccountPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Akun" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <>
-            <View className="mb-4">
-              {defaultValues.account_type === "debt" ? (
-                <Text className="text-sm text-neutral-500">
-                  Saldo akun bertipe Utang Piutang tidak bisa dikoreksi langsung di sini — saldo
-                  akun ini mengikuti riwayat piutang/utang yang tersimpan. Perbaiki lewat transaksi
-                  transfer atau betulkan transaksi akar penyebabnya.
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <AccountForm
+          screenTitle="Edit akun"
+          header={
+            defaultValues.account_type === "cash" ? (
+              <CurrentBalanceField
+                title={`Saldo terkini · ${defaultValues.name} · Kas`}
+                value={currentBalanceInput}
+                onChangeText={setCurrentBalanceInput}
+              />
+            ) : (
+              <View className="rounded-[26px] bg-navy px-[18px] py-4">
+                <Text className="text-xs" style={{ color: "#C9C7E4" }}>
+                  Saldo terkini · {defaultValues.name}
                 </Text>
-              ) : defaultValues.account_type === "investment" ? (
-                <Text className="text-sm text-neutral-500">
-                  Saldo (modal) akun bertipe Investasi tidak bisa dikoreksi langsung di sini —
-                  saldo akun ini mengikuti riwayat pembelian/penjualan unit. Untuk unit yang
-                  kurang, pakai Catat Pembelian dengan sumber “Tanpa kas”; untuk unit yang
-                  berlebih, pakai Write-off, keduanya dari layar Investasi.
+                <Text className="text-[30px] font-extrabold text-white">{formatCurrency(originalBalance ?? 0)}</Text>
+                <Text className="text-xs leading-[18px]" style={{ color: "#C9C7E4" }}>
+                  {LOCKED_BALANCE_NOTE[defaultValues.account_type]}
                 </Text>
-              ) : defaultValues.account_type === "third_party" ? (
-                <Text className="text-sm text-neutral-500">
-                  Saldo akun bertipe Dana Pihak Ketiga tidak bisa dikoreksi langsung di sini —
-                  saldo akun ini mengikuti riwayat titip/ambil/pindah yang tersimpan. Perbaiki
-                  lewat layar Dana Pihak Ketiga.
-                </Text>
-              ) : defaultValues.account_type === "forex" ? (
-                <Text className="text-sm text-neutral-500">
-                  Saldo (modal) akun bertipe Valas tidak bisa dikoreksi langsung di sini — saldo
-                  akun ini mengikuti riwayat beli/jual valas. Catat lewat layar Valas.
-                </Text>
-              ) : (
-                <CurrentBalanceField value={currentBalanceInput} onChangeText={setCurrentBalanceInput} />
-              )}
-            </View>
-            <AccountForm
-              defaultValues={defaultValues}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-              submitLabel="Simpan Perubahan"
-              hideKindToggle
-              hideAccountTypeToggle
-              onDelete={handleDelete}
-            />
-          </>
-        )}
-      </KeyboardAwareScrollView>
+              </View>
+            )
+          }
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          hideKindToggle
+          hideAccountTypeToggle
+          onDelete={handleDelete}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit akun" />
+        </View>
+      )}
 
       <OptionPicker
         ref={reassignPickerRef}

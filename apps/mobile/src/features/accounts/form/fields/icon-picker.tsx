@@ -4,11 +4,13 @@ import { Pressable, Text, View } from "react-native";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import { SheetModal } from "@/components/sheet-modal";
 import { ACCOUNT_ICON_NAMES, resolveAccountIcon } from "@/lib/account-icons";
+import { CARD_LABEL_CLASS, useCardStyle } from "@/components/forms/card-style";
 import type { AccountFormOutput, AccountFormValues } from "../schema";
 
 export function IconPickerField() {
   const form = useFormContext<AccountFormValues, unknown, AccountFormOutput>();
   const sheetRef = useRef<BottomSheetModal>(null);
+  const card = useCardStyle();
 
   return (
     <Controller
@@ -16,6 +18,32 @@ export function IconPickerField() {
       name="icon"
       render={({ field }) => {
         const SelectedIcon = resolveAccountIcon(field.value ?? null);
+
+        if (card) {
+          // Semua ikon langsung terlihat, tanpa sheet.
+          return (
+            <View className="gap-1.5">
+              <Text className={CARD_LABEL_CLASS}>Ikon</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {ACCOUNT_ICON_NAMES.map((iconName) => {
+                  const selected = (field.value ?? "Wallet") === iconName;
+                  return (
+                    <Pressable
+                      key={iconName}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ikon ${iconName}`}
+                      accessibilityState={{ selected }}
+                      className={`size-10 items-center justify-center rounded-[13px] ${selected ? "bg-navy" : "bg-white"}`}
+                      onPress={() => field.onChange(iconName)}
+                    >
+                      {createElement(resolveAccountIcon(iconName), { size: 19, color: selected ? "#FFFFFF" : "#24223F" })}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        }
 
         return (
           <View className="gap-2">

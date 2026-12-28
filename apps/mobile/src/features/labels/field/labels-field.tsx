@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { CARD_LABEL_CLASS, useCardStyle } from "@/components/forms/card-style";
 import type { LabelScope } from "../types";
 import { LabelPickerSheet, type LabelPickerSheetRef } from "./label-picker-sheet";
 
@@ -16,6 +17,7 @@ interface LabelsFieldProps {
 export function LabelsField({ scope, label = "Label (opsional)" }: LabelsFieldProps) {
   const { control } = useFormContext<FormWithLabels>();
   const pickerRef = useRef<LabelPickerSheetRef>(null);
+  const card = useCardStyle();
 
   return (
     <Controller
@@ -25,9 +27,13 @@ export function LabelsField({ scope, label = "Label (opsional)" }: LabelsFieldPr
         const names = field.value ?? [];
         return (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-neutral-700">{label}</Text>
+            <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>
             <Pressable
-              className="flex-row flex-wrap items-center gap-2 rounded-md border border-neutral-300 px-3 py-2"
+              className={
+                card
+                  ? "min-h-[46px] flex-row flex-wrap items-center gap-2 rounded-2xl bg-white px-3.5 py-2"
+                  : "flex-row flex-wrap items-center gap-2 rounded-md border border-neutral-300 px-3 py-2"
+              }
               onPress={() => pickerRef.current?.present()}
             >
               {names.length === 0 ? (

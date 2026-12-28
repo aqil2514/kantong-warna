@@ -1,7 +1,6 @@
-import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Text } from "react-native";
 import { BaseForm } from "@/components/forms/base-form";
-import { FormFieldText, FormFieldToggleGroup } from "@/components/forms/form-fields";
+import { FormFieldChips, FormFieldText } from "@/components/forms/form-fields";
 import { categorySchema } from "./schema";
 import { ParentCategoryField } from "./fields/parent-category";
 import { LabelsField } from "@/features/labels/field/labels-field";
@@ -19,6 +18,7 @@ export function CategoryForm({
   submitLabel,
   excludeId,
   onDelete,
+  screenTitle,
 }: CategoryFormProps) {
   return (
     <BaseForm
@@ -27,51 +27,29 @@ export function CategoryForm({
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel={submitLabel}
-      renderFooter={
-        onDelete
-          ? (submit) => (
-              <View className="flex-row items-center justify-end gap-2 border-t border-neutral-200 pt-3">
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md border border-red-200 px-4 py-3"
-                  onPress={onDelete}
-                >
-                  <Ionicons name="trash-outline" size={18} color="#E5533D" />
-                  <Text className="font-medium text-red-600">Hapus</Text>
-                </Pressable>
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-3 disabled:opacity-50"
-                  disabled={isPending}
-                  onPress={submit}
-                >
-                  <Ionicons name="checkmark-outline" size={18} color="white" />
-                  <Text className="font-medium text-white">
-                    {isPending ? "Menyimpan..." : (submitLabel ?? "Simpan")}
-                  </Text>
-                </Pressable>
-              </View>
-            )
-          : undefined
-      }
+      screenTitle={screenTitle}
+      onDelete={onDelete}
     >
       {(form) => (
         <>
-          <FormFieldToggleGroup
-            form={form}
-            name="type"
-            label="Tipe"
-            options={TYPE_OPTIONS}
-          />
+          <FormFieldChips form={form} name="type" label="Tipe" options={TYPE_OPTIONS} />
 
           <FormFieldText
             form={form}
             name="name"
             label="Nama"
-            placeholder="Mis. 🍔 Makanan"
+            placeholder="Mis. Makanan"
           />
 
           <ParentCategoryField excludeId={excludeId} />
 
           <LabelsField scope="transaction_category" />
+
+          {!onDelete && (
+            <Text className="text-xs text-neutral-600">
+              Pilih kategori induk untuk menjadikannya sub-kategori.
+            </Text>
+          )}
         </>
       )}
     </BaseForm>
