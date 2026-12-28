@@ -69,11 +69,11 @@ function FilterPanelInner() {
   return (
     <>
       <Pressable
-        className="flex-row items-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1.5"
+        className="h-11 min-w-11 flex-row items-center justify-center gap-1 rounded-2xl bg-white px-3"
         accessibilityLabel="Filter"
         onPress={handlePresent}
       >
-        <Ionicons name="options-outline" size={18} color="#24223F" />
+        <Ionicons name="options-outline" size={20} color="#24223F" />
         {activeValue.length > 0 && (
           <View className="min-w-5 items-center rounded-full bg-neutral-900 px-1.5">
             <Text className="text-xs font-medium text-white">{activeValue.length}</Text>

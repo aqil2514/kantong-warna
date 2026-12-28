@@ -37,3 +37,22 @@ export function formatTimeLabel(isoDatetime: string) {
     minute: "2-digit",
   });
 }
+// "Kam, 24 Des" untuk judul grup harian.
+export function formatDayHeader(dateKey: string) {
+  return new Date(`${dateKey}T00:00`).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
+}
+
+// "hari ini" atau "23 Des", untuk baris transaksi yang tidak berada di bawah judul tanggal.
+export function formatRelativeDay(isoDatetime: string, today: string) {
+  const dateKey = toDateKey(isoDatetime);
+  if (dateKey === today) return "hari ini";
+  return new Date(`${dateKey}T00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+}
+
+// Selisih masuk dan keluar satu hari, dengan aturan yang sama dengan kartu ringkasan.
+export function dayNet(transactions: TransactionListItem[]) {
+  return transactions.reduce((sum, item) => {
+    if (item.countsInCashflow === false || item.type === "transfer") return sum;
+    return sum + (item.type === "income" ? item.amount : -item.amount);
+  }, 0);
+}

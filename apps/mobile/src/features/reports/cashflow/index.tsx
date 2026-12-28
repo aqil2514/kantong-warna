@@ -13,8 +13,8 @@ import {
 import { useCashflowSummary } from "./use-cashflow-summary";
 
 const GROUP_BY_OPTIONS: { value: CashflowGroupBy; label: string }[] = [
-  { value: "account_group", label: "Grup Akun" },
-  { value: "parent_category", label: "Kategori Induk" },
+  { value: "account_group", label: "Grup akun" },
+  { value: "parent_category", label: "Kategori induk" },
   { value: "label", label: "Label" },
 ];
 

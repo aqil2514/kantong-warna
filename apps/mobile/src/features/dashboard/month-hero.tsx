@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react-native";
 import { Skeleton } from "@/components/skeleton";
-import { currentMonth, formatCurrency, MONTH_NAMES, monthDateRange, shiftMonth } from "@/lib/utils";
+import { currentMonth, formatCurrency, MONTH_NAMES, MONTH_NAMES_SHORT, monthDateRange, shiftMonth } from "@/lib/utils";
 import { useCashflowSummary } from "@/features/reports/cashflow/use-cashflow-summary";
 import { describeExpenseChange } from "./describe-expense-change";
 import { usePreviousMonthExpense } from "./use-previous-month-expense";
@@ -25,9 +25,8 @@ export function MonthHero() {
       <View className="absolute -right-12 -top-16 size-48 rounded-full bg-grape opacity-50" />
       <View className="absolute -bottom-20 right-10 size-40 rounded-full bg-coral opacity-40" />
       <Text className="text-xs text-white/70">
-        {MONTH_NAMES[monthNumber - 1]} {year}
+        {MONTH_NAMES_SHORT[monthNumber - 1]} {year} · selisih masuk dan keluar
       </Text>
-      <Text className="mt-2 text-base font-bold text-white">Selisih uang masuk dan keluar</Text>
       {isLoading ? (
         <Skeleton className="mt-2 h-9 w-52" />
       ) : (

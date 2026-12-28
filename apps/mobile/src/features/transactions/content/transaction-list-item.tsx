@@ -1,5 +1,3 @@
-import { Badge } from "@/components/badge";
-import { AMOUNT_COLOR, TYPE_LABEL } from "@/constants";
 import { descriptionToPlainText, formatCurrency } from "@/lib/utils";
 import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -13,18 +11,36 @@ const TYPE_ICON = {
   transfer: { icon: ArrowLeftRight, bg: "#3FA9F5" },
 } as const;
 
-export function TransactionItem({ transaction }: { transaction: TransactionListItem }) {
+const SIGN = { income: "+", expense: "−", transfer: "" } as const;
+
+interface TransactionItemProps {
+  transaction: TransactionListItem;
+  // Diisi kalau baris tidak berada di bawah judul tanggal (mis. "Baru saja" di Beranda).
+  dateLabel?: string;
+}
+
+export function TransactionItem({ transaction, dateLabel }: TransactionItemProps) {
   const router = useRouter();
-  const isTransfer = transaction.type === "transfer";
   // date = "YYYY-MM-DDTHH:mm"; baris lama bisa hanya tanggal (tanpa jam).
   const time = transaction.date.split("T")[1]?.slice(0, 5).replace(":", ".");
   const description = descriptionToPlainText(transaction.description).replace(/\s*\n\s*/g, " · ");
   const typeIcon = TYPE_ICON[transaction.type];
   const Icon = typeIcon.icon;
+  const subtitle = [
+    transaction.type === "transfer"
+      ? `${transaction.account} → ${transaction.transferAccount}`
+      : transaction.account,
+    transaction.category,
+    ...(transaction.labels ?? []).map((name) => `#${name}`),
+    dateLabel ?? time,
+    transaction.hasAttachment ? "📎" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Pressable
-      className="flex-row gap-3 rounded-3xl bg-white p-3"
+      className="flex-row items-center gap-3 rounded-[20px] bg-white py-2.5 pl-2.5 pr-3.5"
       onPress={() =>
         router.push({
           pathname: "/transactions/[id]/edit",
@@ -32,45 +48,28 @@ export function TransactionItem({ transaction }: { transaction: TransactionListI
         })
       }
     >
-      <View
-        className="size-10 items-center justify-center rounded-2xl"
-        style={{ backgroundColor: typeIcon.bg }}
-      >
-        <Icon size={18} color="#FFFFFF" />
+      <View className="size-10 items-center justify-center rounded-2xl" style={{ backgroundColor: typeIcon.bg }}>
+        <Icon size={20} color="#FFFFFF" />
       </View>
       <View className="flex-1">
-        <View className="flex-row items-start justify-between">
-          <View className="flex-1 pr-2">
-            <Text className="font-bold text-neutral-900">{transaction.note}</Text>
-            {description && (
-              <Text className="mt-0.5 text-xs text-neutral-500" numberOfLines={1}>
-                {description}
-              </Text>
-            )}
-            <Text className="mt-1 text-xs text-neutral-500">
-              {isTransfer
-                ? `${transaction.account} → ${transaction.transferAccount}`
-                : transaction.account}
-            </Text>
-          </View>
-          <View className="items-end">
-            <Text className={`font-extrabold ${AMOUNT_COLOR[transaction.type]}`}>
-              {transaction.type === "expense" ? "-" : transaction.type === "income" ? "+" : ""}
-              {formatCurrency(transaction.amount)}
-            </Text>
-            {time && <Text className="mt-0.5 text-xs text-neutral-500">{time}</Text>}
-          </View>
-        </View>
-
-        <View className="mt-2 flex-row items-center gap-2">
-          <Badge label={TYPE_LABEL[transaction.type]} />
-          {transaction.category && <Badge label={transaction.category} />}
-          {transaction.labels?.map((name) => (
-            <Badge key={name} label={`# ${name}`} />
-          ))}
-          {transaction.hasAttachment && <Badge label="📎" />}
-        </View>
+        <Text className="text-sm font-bold text-neutral-900" numberOfLines={1}>
+          {transaction.note}
+        </Text>
+        <Text className="text-xs text-neutral-600" numberOfLines={1}>
+          {subtitle}
+        </Text>
+        {description ? (
+          <Text className="text-xs text-neutral-500" numberOfLines={1}>
+            {description}
+          </Text>
+        ) : null}
       </View>
+      <Text
+        className={`text-sm font-extrabold ${transaction.type === "income" ? "text-emerald-700" : "text-neutral-900"}`}
+      >
+        {SIGN[transaction.type]}
+        {formatCurrency(transaction.amount)}
+      </Text>
     </Pressable>
   );
 }

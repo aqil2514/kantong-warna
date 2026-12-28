@@ -33,12 +33,11 @@ export function AccountPockets() {
         <Text className="text-base font-extrabold text-neutral-900">Kantong uang</Text>
         <Link href="/accounts" asChild>
           <Pressable>
-            <Text className="text-xs font-bold text-grape">
-              Total {formatCurrency(total)} · Semua akun
-            </Text>
+            <Text className="text-xs font-bold text-grape">Semua akun</Text>
           </Pressable>
         </Link>
       </View>
+      <Text className="-mt-1 text-xs text-neutral-600">Total {formatCurrency(total)}</Text>
       {isLoading ? (
         <Skeleton className="h-32 w-full rounded-3xl" />
       ) : pockets.length === 0 ? (
@@ -50,7 +49,7 @@ export function AccountPockets() {
               key={account.id}
               onPress={() => router.push({ pathname: "/accounts/[id]/edit", params: { id: account.id } })}
               style={{ backgroundColor: pocketColor(account.color, index) }}
-              className="h-32 w-40 justify-between overflow-hidden rounded-3xl p-4"
+              className="h-[120px] w-[148px] justify-between overflow-hidden rounded-3xl p-4"
             >
               <View className="absolute inset-x-0 top-0 h-7 rounded-b-full bg-white/15" />
               <View className="size-8 items-center justify-center rounded-xl bg-white/25">

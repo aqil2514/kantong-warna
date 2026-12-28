@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { useDatabase } from "@/lib/database";
+import { EXCLUDE_THIRD_PARTY_TRANSACTIONS_SQL } from "@/shared/third-party-funds";
 import { buildWhereClause } from "@/components/query/filters/builders/sql";
 import { buildOrderClause } from "@/components/query/sort/builders/sql";
 import type { FilterConfig } from "@/components/query/filters/filter.interface";
@@ -24,6 +25,7 @@ export interface TransactionRow {
   transfer_account_name: string | null;
   has_attachment: number;
   effective_labels?: string | null;
+  counts_in_cashflow?: number;
 }
 
 // Kolom yang boleh dipakai sebagai filterKey/sortKey — harus sinkron
@@ -59,6 +61,7 @@ export function toListItem(row: TransactionRow): TransactionListItem {
     date: row.date,
     hasAttachment: row.has_attachment === 1,
     labels: splitEffectiveLabels(row.effective_labels),
+    countsInCashflow: row.counts_in_cashflow !== 0,
   };
 }
 
@@ -101,7 +104,8 @@ export function useTransactions({ filters = [], sorts = [] }: UseTransactionsOpt
                 (SELECT name FROM categories WHERE categories.id = transactions.category_id) as category_name,
                 (SELECT name FROM accounts WHERE accounts.id = transactions.account_id) as account_name,
                 (SELECT name FROM accounts WHERE accounts.id = transactions.transfer_account_id) as transfer_account_name,
-                ${EFFECTIVE_LABELS_SQL} as effective_labels
+                ${EFFECTIVE_LABELS_SQL} as effective_labels,
+                (is_cash_neutral = 0 AND ${EXCLUDE_THIRD_PARTY_TRANSACTIONS_SQL}) as counts_in_cashflow
          FROM transactions
          ${whereClause} ${orderClause}`
       );

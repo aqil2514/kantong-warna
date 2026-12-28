@@ -1,104 +1,128 @@
-import { useState } from "react";
+import { useCallback } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Link, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { useRouter, type Href } from "expo-router";
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  ChevronRight,
+  CircleDollarSign,
+  Settings,
+  Shapes,
+  Tag,
+  TrendingUp,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react-native";
 import { PageHeader } from "@/components/page-header";
+import { useBalancesByAccountType } from "@/features/reports/account-type/use-balances-by-account-type";
+import { useReportQuery } from "@/features/reports/shared/use-report-query";
+import { useDatabase } from "@/lib/database";
+import { formatRupiahShort } from "@/lib/utils";
 import { useAppUpdate } from "@/shared/app-update";
 import { useCloudSync } from "@/shared/cloud-sync";
-
-type IoniconName = keyof typeof Ionicons.glyphMap;
+import { getThirdPartySummary, type ThirdPartySummaryRow } from "@/shared/third-party-funds";
 
 type MenuItem = {
   title: string;
-  icon: IoniconName;
-  href?: Href;
-  badge?: { text: string; tone: "neutral" | "error" };
+  Icon: LucideIcon;
+  color: string;
+  href: Href;
+  badge?: { text: string; tone: "ok" | "error" };
 };
 
-type MenuGroup = {
-  title: string;
-  icon: IoniconName;
-  items: MenuItem[];
-};
-
-const flatMenuItems: MenuItem[] = [
-  { title: "Investasi", icon: "trending-up-outline", href: "/investments" as Href },
-  { title: "Dana Pihak Ketiga", icon: "people-outline", href: "/third-party" as Href },
-  { title: "Valas", icon: "cash-outline", href: "/forex" as Href },
+const DEBT_ITEMS: MenuItem[] = [
+  { title: "Ringkasan kontak", Icon: UserRound, color: "#FF7A59", href: "/debts" as Href },
+  { title: "Daftar utang piutang", Icon: ArrowLeftRight, color: "#FF7A59", href: "/debts/list" as Href },
 ];
 
-const menuGroups: MenuGroup[] = [
-  {
-    title: "Utang Piutang",
-    icon: "swap-horizontal-outline",
-    items: [
-      { title: "Ringkasan Kontak", icon: "person-circle-outline", href: "/debts" as Href },
-      { title: "Utang Piutang", icon: "arrow-down-circle-outline", href: "/debts/list" as Href },
-    ],
-  },
-  {
-    title: "Master Data",
-    icon: "server-outline",
-    items: [
-      { title: "Akun", icon: "wallet-outline", href: "/accounts" as Href },
-      { title: "Kategori", icon: "pricetags-outline", href: "/categories" as Href },
-      { title: "Periode Kategori", icon: "calendar-outline", href: "/categories/periods" as Href },
-      { title: "Nama Pihak", icon: "person-outline", href: "/contacts" as Href },
-      { title: "Label", icon: "pricetag-outline", href: "/labels" as Href },
-    ],
-  },
+const MASTER_ITEMS: MenuItem[] = [
+  { title: "Akun", Icon: Wallet, color: "#7C5CFF", href: "/accounts" as Href },
+  { title: "Kategori", Icon: Shapes, color: "#7C5CFF", href: "/categories" as Href },
+  { title: "Periode kategori", Icon: CalendarDays, color: "#7C5CFF", href: "/categories/periods" as Href },
+  { title: "Nama pihak", Icon: Users, color: "#7C5CFF", href: "/contacts" as Href },
+  { title: "Label", Icon: Tag, color: "#7C5CFF", href: "/labels" as Href },
 ];
 
-function MenuRow({ item }: { item: MenuItem }) {
-  if (!item.href) {
-    return (
-      <View className="flex-row items-center justify-between border-b border-neutral-100 px-4 py-3.5 opacity-50">
-        <View className="flex-row items-center gap-3">
-          <Ionicons name={item.icon} size={18} color="#24223F" />
-          <Text className="text-base text-neutral-900">{item.title}</Text>
-        </View>
-        <Text className="text-xs text-neutral-500">Segera</Text>
-      </View>
-    );
-  }
+const NO_FUNDS: ThirdPartySummaryRow[] = [];
+
+function MenuSection({ title, items }: { title?: string; items: MenuItem[] }) {
+  const router = useRouter();
 
   return (
-    <Link href={item.href} asChild>
-      <Pressable className="flex-row items-center gap-3 border-b border-neutral-100 px-4 py-3.5">
-        <Ionicons name={item.icon} size={18} color="#24223F" />
-        <Text className="text-base text-neutral-900">{item.title}</Text>
-        {item.badge && (
-          <Text className={`ml-auto text-xs ${item.badge.tone === "error" ? "text-red-600" : "text-neutral-500"}`}>
-            {item.badge.text}
-          </Text>
-        )}
-      </Pressable>
-    </Link>
+    <View className="gap-2">
+      {title && <Text className="text-[15px] font-extrabold text-neutral-900">{title}</Text>}
+      <View className="rounded-[22px] bg-white py-1">
+        {items.map((item) => (
+          <Pressable
+            key={item.title}
+            accessibilityRole="button"
+            onPress={() => router.push(item.href)}
+            className="h-12 flex-row items-center gap-3 px-3.5 active:bg-neutral-50"
+          >
+            <View className="size-8 items-center justify-center rounded-xl" style={{ backgroundColor: item.color }}>
+              <item.Icon size={16} color="#FFFFFF" />
+            </View>
+            <Text className="flex-1 text-sm font-semibold text-neutral-900">{item.title}</Text>
+            {item.badge && (
+              <Text className={`text-xs font-bold ${item.badge.tone === "error" ? "text-red-700" : "text-emerald-700"}`}>
+                {item.badge.text}
+              </Text>
+            )}
+            <ChevronRight size={16} color="#5F5D79" />
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 
-function MenuGroupSection({ group }: { group: MenuGroup }) {
-  const [open, setOpen] = useState(false);
+// Tiga fitur dengan saldo sendiri, masing-masing dengan totalnya.
+function FundTiles() {
+  const router = useRouter();
+  const db = useDatabase();
+  const balances = useBalancesByAccountType();
+  const fetcher = useCallback(() => getThirdPartySummary(db), [db]);
+  const thirdParty = useReportQuery("third-party", fetcher, NO_FUNDS);
+
+  const balanceOf = (type: "investment" | "forex") =>
+    balances.data.find((row) => row.account_type === type)?.total ?? 0;
+
+  const tiles = [
+    { title: "Investasi", Icon: TrendingUp, color: "#22B88F", href: "/investments", value: balanceOf("investment") },
+    {
+      title: "Dana titipan",
+      Icon: Users,
+      color: "#3FA9F5",
+      href: "/third-party",
+      value: thirdParty.data.reduce((sum, row) => sum + row.remaining, 0),
+    },
+    { title: "Valas", Icon: CircleDollarSign, color: "#FFBE2E", href: "/forex", value: balanceOf("forex") },
+  ];
 
   return (
-    <View className="border-b border-neutral-100">
-      <Pressable
-        className="flex-row items-center justify-between px-4 py-3.5"
-        onPress={() => setOpen((prev) => !prev)}
-      >
-        <View className="flex-row items-center gap-3">
-          <Ionicons name={group.icon} size={18} color="#24223F" />
-          <Text className="text-base font-semibold text-neutral-900">{group.title}</Text>
-        </View>
-        <Text className="text-lg text-neutral-500">{open ? "⌄" : "›"}</Text>
-      </Pressable>
-      {open && (
-        <View className="bg-neutral-50 pl-4">
-          {group.items.map((item) => (
-            <MenuRow key={item.title} item={item} />
-          ))}
-        </View>
-      )}
+    <View className="flex-row gap-2.5">
+      {tiles.map((tile) => (
+        <Pressable
+          key={tile.title}
+          accessibilityRole="button"
+          onPress={() => router.push(tile.href as Href)}
+          className="flex-1 gap-1.5 rounded-[22px] bg-white p-3"
+        >
+          <View className="size-9 items-center justify-center rounded-xl" style={{ backgroundColor: tile.color }}>
+            <tile.Icon size={18} color="#FFFFFF" />
+          </View>
+          <View>
+            <Text className="text-xs font-extrabold text-neutral-900" numberOfLines={1}>
+              {tile.title}
+            </Text>
+            <Text className="text-[11px] text-neutral-600" numberOfLines={1}>
+              {formatRupiahShort(tile.value)}
+            </Text>
+          </View>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -107,11 +131,11 @@ function useSettingsBadge(): MenuItem["badge"] {
   const { snapshot } = useCloudSync();
   const { state: updateState } = useAppUpdate();
   if (snapshot.status === "error") return { text: "Gagal sync", tone: "error" };
-  if (updateState.status === "available") return { text: `Versi ${updateState.update.version} tersedia`, tone: "neutral" };
+  if (updateState.status === "available") return { text: `Versi ${updateState.update.version} tersedia`, tone: "ok" };
   if (snapshot.status === "off") return undefined;
-  if (snapshot.status === "syncing") return { text: "Menyinkronkan...", tone: "neutral" };
-  if (snapshot.pending > 0) return { text: `${snapshot.pending} menunggu`, tone: "neutral" };
-  return { text: "Tersinkron", tone: "neutral" };
+  if (snapshot.status === "syncing") return { text: "Menyinkronkan...", tone: "ok" };
+  if (snapshot.pending > 0) return { text: `${snapshot.pending} menunggu`, tone: "ok" };
+  return { text: "Tersinkron", tone: "ok" };
 }
 
 export default function MorePage() {
@@ -120,22 +144,15 @@ export default function MorePage() {
   return (
     <View className="flex-1 bg-neutral-50">
       <PageHeader title="Lainnya" />
-      <ScrollView className="flex-1" contentContainerClassName="py-3">
-        <View className="mb-4 border-y border-neutral-200">
-          {flatMenuItems.map((item) => (
-            <MenuRow key={item.title} item={item} />
-          ))}
-        </View>
-
-        <View className="mb-4 border-y border-neutral-200">
-          {menuGroups.map((group) => (
-            <MenuGroupSection key={group.title} group={group} />
-          ))}
-        </View>
-
-        <View className="mb-4 border-y border-neutral-200">
-          <MenuRow item={{ title: "Settings", icon: "settings-outline", href: "/settings" as Href, badge: settingsBadge }} />
-        </View>
+      <ScrollView className="flex-1" contentContainerClassName="gap-3 px-5 pb-8 pt-1">
+        <FundTiles />
+        <MenuSection title="Utang piutang" items={DEBT_ITEMS} />
+        <MenuSection title="Data utama" items={MASTER_ITEMS} />
+        <MenuSection
+          items={[
+            { title: "Pengaturan", Icon: Settings, color: "#2E2B5F", href: "/settings" as Href, badge: settingsBadge },
+          ]}
+        />
       </ScrollView>
     </View>
   );

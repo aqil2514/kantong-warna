@@ -9,3 +9,8 @@ export function formatCurrencyShort(amount: number): string {
 function trimDecimal(value: number): string {
   return value.toFixed(1).replace(/\.0$/, "").replace(".", ",");
 }
+
+// "Rp8,6jt" / "-Rp2,3jt" untuk kartu ringkasan yang sempit.
+export function formatRupiahShort(amount: number): string {
+  return amount < 0 ? `-Rp${formatCurrencyShort(-amount)}` : `Rp${formatCurrencyShort(amount)}`;
+}

@@ -12,16 +12,18 @@ export function SegmentedControl<T extends string | number>({
   onChange,
 }: SegmentedControlProps<T>) {
   return (
-    <View className="flex-row self-start overflow-hidden rounded-md border border-neutral-300">
+    <View className="flex-row rounded-2xl bg-neutral-200 p-1">
       {options.map((option) => {
         const isActive = option.value === value;
         return (
           <Pressable
             key={option.value}
-            className={isActive ? "bg-neutral-900 px-3 py-2" : "px-3 py-2"}
+            className={`h-8 flex-1 items-center justify-center rounded-xl px-1 ${isActive ? "bg-white" : ""}`}
             onPress={() => onChange(option.value)}
           >
-            <Text className={isActive ? "text-white" : "text-neutral-900"}>{option.label}</Text>
+            <Text className="text-xs font-bold text-neutral-900" numberOfLines={1}>
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}

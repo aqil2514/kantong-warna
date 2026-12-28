@@ -2,11 +2,14 @@ import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { StatusBar } from "expo-status-bar";
 import { useDatabase } from "@/lib/database";
-import { TransactionForm, type TransactionFormRef } from "@/features/transactions/form/transaction-form";
+import {
+  TransactionComposer,
+  type TransactionComposerRef,
+} from "@/features/transactions/composer/transaction-composer";
 import { emptyTransactionValues } from "@/features/transactions/form/values";
 import type { TransactionFormOutput, TransactionFormValues } from "@/features/transactions/form/schema";
-import { PendingAttachmentUploader } from "@/shared/attachments/pending-attachment-uploader";
 import { saveAttachmentToTransaction } from "@/shared/attachments/save-pending-attachment";
 import type { PendingAttachment } from "@/shared/attachments/pending-attachment";
 import { DebtAccountDirectionMissingError } from "@/shared/debts/create-debt";
@@ -50,7 +53,7 @@ export default function NewTransactionPage() {
     payDebtAccountId?: string;
     payDebtContactId?: string;
   }>();
-  const formRef = useRef<TransactionFormRef>(null);
+  const formRef = useRef<TransactionComposerRef>(null);
   const [isPending, setIsPending] = useState(false);
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
   const [defaultValues] = useState(() => buildPayDebtDraft(params) ?? emptyTransactionValues());
@@ -84,23 +87,22 @@ export default function NewTransactionPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Transaksi" }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style="light" />
       <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
+        className="flex-1 bg-white"
+        contentContainerStyle={{ flexGrow: 1 }}
         bottomOffset={20}
+        bounces={false}
       >
-        <TransactionForm
+        <TransactionComposer
           ref={formRef}
           defaultValues={defaultValues}
           onSubmit={handleSubmit}
+          onClose={() => router.back()}
           isPending={isPending}
-          submitLabel="Tambah Transaksi"
-        />
-        <PendingAttachmentUploader
-          pendingAttachments={pendingAttachments}
-          onChange={setPendingAttachments}
-          disabled={isPending}
+          attachments={pendingAttachments}
+          onAttachmentsChange={setPendingAttachments}
         />
       </KeyboardAwareScrollView>
     </>
