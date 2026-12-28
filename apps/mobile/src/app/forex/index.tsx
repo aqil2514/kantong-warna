@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenHeader } from "@/components/screen-header";
 import { ForexAccountCard } from "@/features/forex/content/forex-account-card";
 import { ForexSummaryStats } from "@/features/forex/content/forex-summary-stats";
 import { useForexAccounts } from "@/features/forex/content/use-forex";
@@ -12,37 +13,33 @@ export default function ForexPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Valas" }} />
-      {!isLoading && accounts.length === 0 ? (
-        <View className="flex-1 items-center justify-center bg-neutral-50 px-4">
-          <Text className="text-center text-neutral-500">
-            Belum ada akun valas. Buat lewat menu Akun dengan tipe Valas.
-          </Text>
-        </View>
-      ) : (
+      <Stack.Screen options={{ headerShown: false }} />
+      <View className="flex-1 bg-neutral-50">
+        <ScreenHeader title="Valas" />
         <ScrollView
-          className="flex-1 bg-neutral-50"
-          contentContainerClassName="gap-4 p-4"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          // `contentContainerClassName` tidak diterapkan di web, jadi pakai style.
+          contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
         >
           {isLoading && accounts.length === 0 ? (
             <Text className="text-neutral-500">Memuat...</Text>
+          ) : accounts.length === 0 ? (
+            <Text className="py-10 text-center text-neutral-500">
+              Belum ada akun valas. Buat lewat menu Akun dengan tipe Valas.
+            </Text>
           ) : (
             <>
               <ForexSummaryStats accounts={accounts} />
-              <View className="gap-3">
-                {accounts.map((account) => (
-                  <ForexAccountCard
-                    key={account.id}
-                    account={account}
-                    onPress={() => router.push({ pathname: "/forex/[id]", params: { id: account.id } })}
-                  />
-                ))}
-              </View>
+              {accounts.map((account) => (
+                <ForexAccountCard
+                  key={account.id}
+                  account={account}
+                  onPress={() => router.push({ pathname: "/forex/[id]", params: { id: account.id } })}
+                />
+              ))}
             </>
           )}
         </ScrollView>
-      )}
+      </View>
     </>
   );
 }

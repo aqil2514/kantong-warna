@@ -1,7 +1,9 @@
 import { useRef } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PillButton } from "@/components/pill-button";
+import { ScreenHeader } from "@/components/screen-header";
 import { ForexDetailStats } from "@/features/forex/content/forex-detail-stats";
 import { ForexPurchaseRowItem, ForexSaleRowItem } from "@/features/forex/content/forex-rows";
 import { UpdateRateSheet, type UpdateRateSheetRef } from "@/features/forex/content/update-rate-sheet";
@@ -17,9 +19,10 @@ export default function ForexDetailPage() {
   if (!detail) {
     return (
       <>
-        <Stack.Screen options={{ title: "Detail Valas" }} />
-        <View className="flex-1 items-center justify-center bg-neutral-50 px-4">
-          <Text className="text-center text-neutral-500">{isLoading ? "Memuat..." : "Akun tidak ditemukan."}</Text>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Detail valas" />
+          <Text className="px-5 text-neutral-500">{isLoading ? "Memuat..." : "Akun tidak ditemukan."}</Text>
         </View>
       </>
     );
@@ -34,11 +37,11 @@ export default function ForexDetailPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: account.name }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View className="flex-1 bg-neutral-50">
+      <ScreenHeader title={account.name} />
       <ScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
       >
         <ForexDetailStats
           account={account}
@@ -47,22 +50,20 @@ export default function ForexDetailPage() {
         />
 
         <View className="flex-row gap-2">
-          <Pressable
-            className="flex-1 items-center rounded-md border border-neutral-300 py-2"
-            onPress={() => router.push({ pathname: "/forex/[id]/purchase", params: { id: account.id } })}
-          >
-            <Text className="text-sm font-medium text-neutral-900">Beli Valas</Text>
-          </Pressable>
-          <Pressable
-            className="flex-1 items-center rounded-md border border-neutral-300 py-2"
-            onPress={() => router.push({ pathname: "/forex/[id]/sell", params: { id: account.id } })}
-          >
-            <Text className="text-sm font-medium text-neutral-900">Jual Valas</Text>
-          </Pressable>
+          <View className="flex-1">
+            <PillButton
+              label="Beli"
+              variant="primary"
+              onPress={() => router.push({ pathname: "/forex/[id]/purchase", params: { id: account.id } })}
+            />
+          </View>
+          <View className="flex-1">
+            <PillButton label="Jual" onPress={() => router.push({ pathname: "/forex/[id]/sell", params: { id: account.id } })} />
+          </View>
         </View>
 
         <View className="gap-2">
-          <Text className="font-semibold text-neutral-900">Riwayat Pembelian</Text>
+          <Text className="text-[15px] font-extrabold text-neutral-900">Riwayat pembelian</Text>
           {purchases.length === 0 ? (
             <Text className="text-neutral-500">Belum ada riwayat pembelian.</Text>
           ) : (
@@ -78,7 +79,7 @@ export default function ForexDetailPage() {
         </View>
 
         <View className="gap-2">
-          <Text className="font-semibold text-neutral-900">Riwayat Penjualan</Text>
+          <Text className="text-[15px] font-extrabold text-neutral-900">Riwayat penjualan</Text>
           {sales.length === 0 ? (
             <Text className="text-neutral-500">Belum ada riwayat penjualan.</Text>
           ) : (
@@ -93,6 +94,7 @@ export default function ForexDetailPage() {
           )}
         </View>
       </ScrollView>
+      </View>
 
       <UpdateRateSheet
         ref={updateRateRef}
