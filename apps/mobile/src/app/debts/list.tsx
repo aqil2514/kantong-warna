@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { DebtList } from "@/features/debts/content/debt-list";
 import { useDebtsList } from "@/features/debts/content/use-debts-list";
@@ -44,8 +45,9 @@ export default function DebtsListPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Utang Piutang" }} />
+      <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-1 bg-neutral-50">
+        <ScreenHeader title="Utang piutang" />
         <DebtList debts={debts} isLoading={isLoading} onPay={handlePay} onWriteOff={handleWriteOff} />
       </View>
     </>

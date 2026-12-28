@@ -4,10 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useDatabase } from "@/lib/database";
 import { formatCurrency } from "@/lib/utils";
 import { getDebtPayments, type DebtPaymentRow } from "@/shared/debts";
-
-function formatPaymentDate(value: string): string {
-  return new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-}
+import { formatDebtDate } from "../format-debt-date";
 
 export function PaymentsList({ debtId }: { debtId: string }) {
   const db = useDatabase();
@@ -32,22 +29,25 @@ export function PaymentsList({ debtId }: { debtId: string }) {
   );
 
   if (payments === null) {
-    return <Text className="p-3 text-sm text-neutral-500">Memuat cicilan...</Text>;
+    return <Text className="border-t border-neutral-100 py-3 text-xs text-neutral-600">Memuat cicilan...</Text>;
   }
 
   if (payments.length === 0) {
-    return <Text className="p-3 text-sm text-neutral-500">Belum ada cicilan tercatat.</Text>;
+    return <Text className="border-t border-neutral-100 py-3 text-xs text-neutral-600">Belum ada cicilan tercatat.</Text>;
   }
 
   return (
-    <View className="divide-y divide-neutral-100">
+    <View>
       {payments.map((payment) => (
-        <View key={payment.id} className="flex-row items-center justify-between gap-2 p-3">
+        <View
+          key={payment.id}
+          className="min-h-10 flex-row items-center justify-between gap-2 border-t border-neutral-100 py-1"
+        >
           <View>
-            <Text className="text-sm text-neutral-900">{formatPaymentDate(payment.date)}</Text>
-            <Text className="text-xs text-neutral-500">{payment.account_name ?? "—"}</Text>
+            <Text className="text-xs font-bold text-neutral-900">{formatDebtDate(payment.date)}</Text>
+            <Text className="text-[11px] text-neutral-600">{payment.account_name ?? "—"}</Text>
           </View>
-          <Text className="font-medium text-neutral-900">{formatCurrency(payment.amount)}</Text>
+          <Text className="text-[13px] font-extrabold text-neutral-900">{formatCurrency(payment.amount)}</Text>
         </View>
       ))}
     </View>
