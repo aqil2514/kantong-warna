@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { Alert, Text } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { EditFundForm } from "@/features/third-party/form/edit-fund-form";
 import type { EditFundFormOutput } from "@/features/third-party/form/schema";
@@ -29,6 +29,12 @@ export default function EditThirdPartyFundPage() {
       .finally(() => setIsLoading(false));
   }, [db, id]);
 
+  // Stabil antar-render supaya isian tidak di-reset oleh BaseForm.
+  const defaultValues = useMemo(
+    () => ({ amount: fund?.amount ?? 0, date: fund?.date ?? "", note: fund?.note ?? "" }),
+    [fund]
+  );
+
   async function handleSubmit(values: EditFundFormOutput) {
     if (!fund) return;
     setIsPending(true);
@@ -52,40 +58,42 @@ export default function EditThirdPartyFundPage() {
     }
   }
 
-  const editable = fund != null && !fund.isTransfer;
+  const message = isLoading
+    ? "Memuat..."
+    : !fund
+      ? "Riwayat tidak ditemukan."
+      : fund.isTransfer
+        ? "Riwayat pindah tempat/kepemilikan tidak bisa diedit. Hapus lalu catat ulang."
+        : null;
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Riwayat" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4 pb-12"
-        bottomOffset={20}
-      >
-        {isLoading ? (
-          <Text className="text-neutral-500">Memuat...</Text>
-        ) : !fund ? (
-          <Text className="text-neutral-500">Riwayat tidak ditemukan.</Text>
-        ) : !editable ? (
-          <Text className="text-neutral-500">
-            Riwayat pindah tempat/kepemilikan tidak bisa diedit. Hapus lalu catat ulang.
-          </Text>
-        ) : (
-          <>
-            <Text className="text-sm text-neutral-500">
-              {fund.direction === "in" ? "Titip" : "Ambil"} · {fund.contactName} · {fund.accountName}
-            </Text>
-            <Text className="-mt-2 text-xs text-neutral-500">
-              Akun, kontak, dan jenis tidak bisa diubah. Kalau salah, hapus lalu catat ulang.
-            </Text>
-            <EditFundForm
-              defaultValues={{ amount: fund.amount, date: fund.date, note: fund.note ?? "" }}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-            />
-          </>
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {message || !fund ? (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit riwayat" />
+          <Text className="px-5 text-neutral-600">{message}</Text>
+        </View>
+      ) : (
+        <EditFundForm
+          header={
+            <View className="gap-1.5">
+              <View className="rounded-[22px] bg-navy px-4 py-3.5">
+                <Text className="text-xs" style={{ color: "#C9C7E4" }}>
+                  {fund.direction === "in" ? "Titip" : "Ambil"} · {fund.contactName}
+                </Text>
+                <Text className="text-sm font-bold text-white">{fund.accountName}</Text>
+              </View>
+              <Text className="text-xs leading-[18px] text-neutral-600">
+                Akun, kontak, dan jenis tidak bisa diubah. Kalau salah, hapus lalu catat ulang.
+              </Text>
+            </View>
+          }
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+        />
+      )}
     </>
   );
 }
