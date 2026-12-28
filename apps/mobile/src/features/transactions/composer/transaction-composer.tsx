@@ -7,6 +7,7 @@ import { Calendar, ChevronDown, Paperclip, Tag, Text as TextIcon, X, type Lucide
 import { applyKeypadKey, calculatorValue, formatExpression } from "@/components/forms/form-fields/calculator-input";
 import { FormFieldDate, FormFieldDescription } from "@/components/forms/form-fields";
 import { AccountPickerSheet, type AccountPickerSheetRef } from "@/features/accounts/content/account-picker-sheet";
+import { BudgetField } from "@/features/budgets/budget-field";
 import {
   CategoryPickerSheet,
   type CategoryPickerSheetRef,
@@ -255,6 +256,8 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
                 onMore={() => categorySheet.current?.present()}
               />
             )}
+
+            <BudgetField form={form} forex={forexKind !== null} />
 
             {forexKind && (
               <ForexAmountFields

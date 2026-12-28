@@ -23,7 +23,8 @@ export async function updateTransactionToDb({
 }: UpdateTransactionInput): Promise<string> {
   await db.execute(
     `UPDATE transactions
-     SET type = $1, amount = $2, category_id = $3, account_id = $4, transfer_account_id = $5, note = $6, description = $7, date = $8, contact_id = $9
+     SET type = $1, amount = $2, category_id = $3, account_id = $4, transfer_account_id = $5, note = $6, description = $7, date = $8, contact_id = $9,
+         budget_id = CASE WHEN $11 = 1 THEN $12 ELSE budget_id END
      WHERE id = $10`,
     [
       values.type,
@@ -36,6 +37,9 @@ export async function updateTransactionToDb({
       values.date,
       contactId,
       transactionId,
+      // Bukan pengeluaran selalu tanpa anggaran; pemanggil yang tidak membawa isian anggaran tidak mengubahnya.
+      values.type !== "expense" || values.budget_id !== undefined ? 1 : 0,
+      values.type === "expense" ? values.budget_id ?? null : null,
     ]
   );
 

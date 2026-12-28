@@ -47,6 +47,7 @@ import {
 import { resolveContactId } from "../contacts/service";
 import { findMissingParent } from "../../shared/parent-check";
 import { validateDirectRules } from "./validate-direct-rules";
+import { resolveStoredBudgetId } from "../budgets/service";
 import { detachAttachmentsForDeletedTransaction } from "../attachments/service";
 import { nowText, resolveIncomingUpdatedAt, decideLww } from "../../shared/lww";
 import { cleanupStaleDomainOnAccountChange } from "./cleanup-stale-domain";
@@ -310,13 +311,27 @@ async function createTransactionRow(
   });
   const amount = resolvedSellAmount ?? payload.amount;
 
+  const budget = await resolveStoredBudgetId(
+    env,
+    {
+      type: payload.type,
+      categoryId: payload.categoryId ?? null,
+      budgetId: payload.budgetId,
+      accountId: payload.accountId,
+      isCashNeutral: payload.isCashNeutral ?? false,
+    },
+    null,
+    syncSource
+  );
+  if (budget.status === "rejected") return budget;
+
   const now = nowText();
   await env.DB.prepare(
     `INSERT INTO transactions
        (id, type, amount, category_id, account_id, transfer_account_id,
         note, date, description, contact_id, created_at, updated_at, sync_source,
-        source, source_ref, is_cash_neutral)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        source, source_ref, is_cash_neutral, budget_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       payload.id,
@@ -334,7 +349,8 @@ async function createTransactionRow(
       syncSource,
       payload.source ?? "manual",
       payload.source !== undefined ? payload.sourceRef ?? null : null,
-      payload.isCashNeutral ? 1 : 0
+      payload.isCashNeutral ? 1 : 0,
+      budget.value ?? null
     )
     .run();
 
@@ -476,6 +492,9 @@ type ExistingTransactionRow = {
   account_id: string | null;
   transfer_account_id: string | null;
   contact_id: string | null;
+  category_id: string | null;
+  budget_id: string | null;
+  is_cash_neutral: number;
 };
 
 // Logic #7 dari mcp-server-business-logic-audit.md, port dari
@@ -532,7 +551,8 @@ async function updateTransactionRow(
   syncSource: SyncSource
 ): Promise<UpdateTransactionResult> {
   const existing = await env.DB.prepare(
-    "SELECT id, type, amount, account_id, transfer_account_id, contact_id FROM transactions WHERE id = ?1"
+    `SELECT id, type, amount, account_id, transfer_account_id, contact_id, category_id, budget_id, is_cash_neutral
+     FROM transactions WHERE id = ?1`
   )
     .bind(id)
     .first<ExistingTransactionRow>();
@@ -716,6 +736,20 @@ async function updateTransactionRow(
 
   const amount = resolvedSellAmount ?? resolvedWriteOffAmount ?? payload.amount;
 
+  const budget = await resolveStoredBudgetId(
+    env,
+    {
+      type: payload.type,
+      categoryId: payload.categoryId ?? null,
+      budgetId: payload.budgetId,
+      accountId: payload.accountId,
+      isCashNeutral: payload.isCashNeutral ?? existing.is_cash_neutral === 1,
+    },
+    { type: existing.type, categoryId: existing.category_id, budgetId: existing.budget_id },
+    syncSource
+  );
+  if (budget.status === "rejected") return budget;
+
   // LWW menang CLEAR deleted_at juga, lihat account-groups/service.ts.
   // `source`/`source_ref` cuma ditimpa kalau payload EKSPLISIT kirim
   // `source` (?12 = 1) -- penulis lain (mis. MCP PATCH) yg tidak tahu
@@ -726,7 +760,8 @@ async function updateTransactionRow(
          note = ?6, date = ?7, description = ?8, contact_id = ?9, updated_at = ?10, deleted_at = NULL,
          source = CASE WHEN ?12 = 1 THEN ?13 ELSE source END,
          source_ref = CASE WHEN ?12 = 1 THEN ?14 ELSE source_ref END,
-         is_cash_neutral = CASE WHEN ?15 = 1 THEN ?16 ELSE is_cash_neutral END
+         is_cash_neutral = CASE WHEN ?15 = 1 THEN ?16 ELSE is_cash_neutral END,
+         budget_id = CASE WHEN ?17 = 1 THEN ?18 ELSE budget_id END
      WHERE id = ?11`
   )
     .bind(
@@ -745,7 +780,9 @@ async function updateTransactionRow(
       payload.source ?? "manual",
       payload.source !== undefined ? payload.sourceRef ?? null : null,
       payload.isCashNeutral !== undefined ? 1 : 0,
-      payload.isCashNeutral ? 1 : 0
+      payload.isCashNeutral ? 1 : 0,
+      budget.value !== undefined ? 1 : 0,
+      budget.value ?? null
     )
     .run();
 

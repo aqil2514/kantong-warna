@@ -22,8 +22,11 @@ CREATE TABLE transactions (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   is_cash_neutral INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT,
-  contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL
+  contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
+  budget_id TEXT
 );
+
+CREATE INDEX idx_transactions_budget ON transactions(budget_id);
 
 CREATE INDEX idx_transactions_contact_id ON transactions(contact_id);
 ```
@@ -46,6 +49,7 @@ CREATE INDEX idx_transactions_contact_id ON transactions(contact_id);
 | `is_cash_neutral` | INTEGER | ya | 0 | Boolean (0/1) — khusus transaksi Balance Correction akun `cash`. `0` = selisih kas fisik riil (ikut laporan cashflow), `1` = koreksi administratif saja (exclude dari cashflow). Transaksi biasa (bukan hasil Balance Correction) selalu `0`. |
 | `updated_at` | TEXT | tidak | NULL | Waktu terakhir baris berubah (UTC, `YYYY-MM-DD HH:mm:ss`), dasar pembanding last-write-wins untuk sync. Ditambahkan di `0011`, di-backfill dari `created_at`. Diisi otomatis trigger (INSERT tanpa nilai, UPDATE yang tidak menyentuhnya); hasil pull menulisnya eksplisit. Lihat [cloud-sync.md](cloud-sync.md). |
 | `contact_id` | TEXT | tidak | NULL | FK ke `contacts(id)`, `ON DELETE SET NULL`. Kontak yang terkait transaksi (mis. lawan utang/piutang); disimpan supaya push ke cloud tidak menimpa kontak transaksi dengan NULL. Ditambahkan di `0011`; baris lama bernilai NULL. |
+| `budget_id` | TEXT | tidak | NULL | Anggaran pengeluaran ini, NULL = tanpa anggaran. Sengaja tanpa FK karena saat pull transaksi bisa tiba sebelum anggarannya, lihat [budget.md](budget.md). |
 
 ## Catatan
 

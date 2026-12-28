@@ -23,10 +23,11 @@ async function prepareForex(db: SQLiteDatabase, values: TransactionFormOutput) {
 }
 
 // Field yang hanya milik satu tipe dibuang, supaya sisa isian tipe sebelumnya tidak ikut tersimpan.
+// Anggaran hanya milik pengeluaran; undefined dipertahankan supaya update tidak menyentuh nilai tersimpan.
 function normalize(values: TransactionFormOutput): TransactionFormOutput {
-  return values.type === "transfer"
-    ? { ...values, category_id: null }
-    : { ...values, transfer_account_id: null };
+  const typed =
+    values.type === "transfer" ? { ...values, category_id: null } : { ...values, transfer_account_id: null };
+  return values.type === "expense" ? typed : { ...typed, budget_id: null };
 }
 
 async function isDebtAccount(db: SQLiteDatabase, accountId: string) {
@@ -46,8 +47,8 @@ export async function createTransaction(db: SQLiteDatabase, input: TransactionFo
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO transactions
-        (id, note, description, type, amount, date, category_id, account_id, transfer_account_id, contact_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, note, description, type, amount, date, category_id, account_id, transfer_account_id, contact_id, budget_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         transactionId,
         values.note,
@@ -59,6 +60,7 @@ export async function createTransaction(db: SQLiteDatabase, input: TransactionFo
         values.account_id,
         values.transfer_account_id,
         values.contact_id,
+        values.budget_id ?? null,
       ]
     );
 
@@ -149,7 +151,8 @@ export async function updateTransaction(
     await db.runAsync(
       `UPDATE transactions
        SET note = ?, description = ?, type = ?, amount = ?, date = ?,
-           category_id = ?, account_id = ?, transfer_account_id = ?, contact_id = ?
+           category_id = ?, account_id = ?, transfer_account_id = ?, contact_id = ?,
+           budget_id = CASE WHEN ? = 1 THEN ? ELSE budget_id END
        WHERE id = ?`,
       [
         values.note,
@@ -161,6 +164,8 @@ export async function updateTransaction(
         values.account_id,
         values.transfer_account_id,
         values.contact_id,
+        values.budget_id !== undefined ? 1 : 0,
+        values.budget_id ?? null,
         id,
       ]
     );

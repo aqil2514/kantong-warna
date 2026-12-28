@@ -30,6 +30,10 @@ export const transactionSchema = z
     // Hanya untuk beli/jual valas: jumlah unit dan kurs per unit.
     unit: z.coerce.number().nullable().optional(),
     rate: z.coerce.number().nullable().optional(),
+    // Anggaran (docs/concept/aturan-anggaran.md). Tidak dikirim = nilai tersimpan dibiarkan.
+    budget_id: z.string().nullable().optional(),
+    // Hanya keadaan form: pilihan manual tidak ditimpa saat kategori diganti. Tidak disimpan.
+    budget_manual: z.boolean().optional(),
   })
   .superRefine((values, ctx) => {
     if (values.type === "transfer") {

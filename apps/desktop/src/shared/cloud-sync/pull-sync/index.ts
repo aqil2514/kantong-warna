@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 
+import { applyBudgetRow } from "./apply-budget-row";
 import { applyCategoryPeriodRow } from "./apply-category-period-row";
 import { applyDebtAccountRow } from "./apply-debt-account-row";
 import { applyForexAccountRow } from "./apply-forex-account-row";
@@ -28,6 +29,8 @@ export async function applySyncResponse(response: SyncResponse): Promise<void> {
   for (const row of response.categories) await applyRow(db, "categories", row, upsertCategory);
   for (const row of response.contacts) await applyRow(db, "contacts", row, upsertContact);
   for (const row of response.accounts) await applyRow(db, "accounts", row, upsertAccount);
+  // Worker lama belum mengirim `budgets`.
+  for (const row of response.budgets ?? []) await applyBudgetRow(db, row);
   for (const row of response.transactions) await applyRow(db, "transactions", row, upsertTransaction);
   for (const row of response.debts) await applyRow(db, "debts", row, upsertDebt);
   for (const row of response.debtPayments) await applyRow(db, "debt_payments", row, upsertDebtPayment);

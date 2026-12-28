@@ -58,6 +58,9 @@ export type PushTransactionPayload = {
   // lihat service.ts) -- supaya PATCH dari client lama/MCP yg tidak tahu
   // field ini tidak diam-diam menghapus flag yg sudah di-set PC.
   isCashNeutral?: boolean;
+  // Anggaran (docs/concept/aturan-anggaran.md). null = tanpa anggaran. Tidak dikirim: PC/HP mempertahankan
+  // nilai tersimpan, MCP diisi otomatis dari kategori bawaan.
+  budgetId?: string | null;
 };
 
 export type TransactionSource = "manual" | "retailku_sync";
@@ -130,6 +133,7 @@ export function isPushTransactionPayload(value: unknown): value is PushTransacti
     isValidSourceFields(v) &&
     isValidDescriptionField(v) &&
     (v.isCashNeutral === undefined || typeof v.isCashNeutral === "boolean") &&
+    (v.budgetId === undefined || v.budgetId === null || typeof v.budgetId === "string") &&
     (v.updatedAt === undefined || isValidUpdatedAt(v.updatedAt))
   );
 }
@@ -163,6 +167,7 @@ export function isPatchTransactionPayload(value: unknown): value is PatchTransac
     isValidSourceFields(v) &&
     isValidDescriptionField(v) &&
     (v.isCashNeutral === undefined || typeof v.isCashNeutral === "boolean") &&
+    (v.budgetId === undefined || v.budgetId === null || typeof v.budgetId === "string") &&
     (v.updatedAt === undefined || isValidUpdatedAt(v.updatedAt))
   );
 }

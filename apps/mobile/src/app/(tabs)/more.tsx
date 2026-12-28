@@ -9,6 +9,7 @@ import {
   Settings,
   Shapes,
   Tag,
+  Target,
   TrendingUp,
   UserRound,
   Users,
@@ -146,6 +147,7 @@ export default function MorePage() {
       <PageHeader title="Lainnya" />
       <ScrollView className="flex-1" contentContainerClassName="gap-3 px-5 pb-8 pt-1">
         <FundTiles />
+        <MenuSection items={[{ title: "Anggaran", Icon: Target, color: "#E5533D", href: "/budgets" as Href }]} />
         <MenuSection title="Utang piutang" items={DEBT_ITEMS} />
         <MenuSection title="Data utama" items={MASTER_ITEMS} />
         <MenuSection

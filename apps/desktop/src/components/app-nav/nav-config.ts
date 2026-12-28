@@ -4,6 +4,7 @@ import {
   Gem,
   House,
   ReceiptText,
+  Target,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -39,6 +40,7 @@ export const primaryNav: NavPrimary[] = [
     icon: Wallet,
     activePrefixes: ["/accounts"],
   },
+  { title: "Anggaran", url: "/budgets", icon: Target },
   { title: "Laporan", url: "/reports", icon: ChartPie },
 ];
 

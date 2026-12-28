@@ -7,6 +7,9 @@ export const transactionSchema = z
     amount: z.coerce.number().nonnegative("Nominal tidak boleh negatif"),
     account_id: z.string().min(1, "Akun wajib dipilih"),
     category_id: z.string().nullable(),
+    budget_id: z.string().nullable().optional(),
+    // Isian anggaran dipilih sendiri, jadi tidak mengikuti kategori lagi.
+    budget_manual: z.boolean().optional(),
     transfer_account_id: z.string().nullable(),
     note: z.string().min(1, "Catatan wajib diisi"),
     description: z.custom<JSONContent>().nullable(),

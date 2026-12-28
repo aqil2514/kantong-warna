@@ -36,6 +36,7 @@ export type SyncResponse = {
       type: "income" | "expense" | "transfer";
       amount: number;
       categoryId: string | null;
+      budgetId?: string | null;
       accountId: string | null;
       transferAccountId: string | null;
       note: string;
@@ -115,6 +116,15 @@ export type SyncResponse = {
   transactionLabels: Array<SyncRow & { transactionId: string; labelId: string }>;
   categoryLabels: Array<SyncRow & { categoryId: string; labelId: string }>;
   accountLabels: Array<SyncRow & { accountId: string; labelId: string }>;
+  // Opsional: Worker yang belum di-deploy ulang tidak mengirimnya.
+  budgets?: Array<
+    SyncRow & {
+      name: string;
+      kind: "monthly" | "once";
+      categoryIds: string[];
+      limits: Array<{ month: string; amount: number; oneMonth: boolean }>;
+    }
+  >;
   categoryPeriods: Array<
     SyncRow & { name: string; startDate: string; endDate: string; categoryIds: string[] }
   >;

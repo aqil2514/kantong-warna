@@ -5,7 +5,7 @@ import { formatCurrency } from "@/lib/format-currency";
 import { getRejectedLog, rejectedLogQueryKey } from "@/shared/cloud-sync/rejected-log";
 import { describeRejected } from "./describe-rejected";
 
-const NAMED_TABLES = ["accounts", "account_groups", "categories", "category_periods", "contacts", "labels"];
+const NAMED_TABLES = ["accounts", "account_groups", "budgets", "categories", "category_periods", "contacts", "labels"];
 
 async function rowDetail(tableName: string, rowId: string): Promise<string | undefined> {
   const db = await getDb();

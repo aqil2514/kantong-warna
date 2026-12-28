@@ -16,6 +16,7 @@ import { syncRouter } from "./modules/sync/router";
 import { attachmentsRouter } from "./modules/attachments/router";
 import { labelsRouter } from "./modules/labels/router";
 import { categoryPeriodsRouter } from "./modules/category-periods/router";
+import { budgetsRouter } from "./modules/budgets/router";
 
 const app = new Hono<AppContext>();
 
@@ -45,5 +46,6 @@ app.route("/sync", syncRouter);
 app.route("/attachments", attachmentsRouter);
 app.route("/labels", labelsRouter);
 app.route("/category-periods", categoryPeriodsRouter);
+app.route("/budgets", budgetsRouter);
 
 export default app;

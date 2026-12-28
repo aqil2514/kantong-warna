@@ -20,6 +20,7 @@ import { applyKeypadKey, calculatorValue, formatExpression } from "@/components/
 import { FormFieldDate, FormFieldDescription } from "@/components/forms/form-fields";
 import { useDismissOnBack } from "@/components/use-dismiss-on-back";
 import { AccountPickerSheet, type AccountPickerSheetRef } from "@/features/accounts/content/account-picker-sheet";
+import { BudgetField } from "@/features/budgets/budget-field";
 import {
   CategoryPickerSheet,
   type CategoryPickerSheetRef,
@@ -257,6 +258,8 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
               onPress={() => categorySheet.current?.present()}
             />
           )}
+
+          <BudgetField form={form} forex={forexKind !== null} isExisting />
 
           {(forexKind || debt.involvesDebtAccount) && (
             <View className="gap-3 rounded-[20px] bg-white p-3">

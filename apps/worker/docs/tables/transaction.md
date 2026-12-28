@@ -24,7 +24,8 @@ CREATE TABLE transactions (
     updated_at TEXT,
     deleted_at TEXT,
     sync_source TEXT NOT NULL DEFAULT 'pc' CHECK (sync_source IN ('pc', 'mcp')),
-    is_cash_neutral INTEGER NOT NULL DEFAULT 0
+    is_cash_neutral INTEGER NOT NULL DEFAULT 0,
+    budget_id TEXT
 );
 
 CREATE INDEX idx_transactions_account ON transactions(account_id);
@@ -58,6 +59,7 @@ CREATE INDEX idx_transactions_transfer_account ON transactions(transfer_account_
 | `deleted_at` | TEXT | tidak | NULL | Soft-delete marker. |
 | `sync_source` | TEXT | ya | `pc` | `pc` atau `mcp` — menandai asal penulis terakhir baris ini. |
 | `is_cash_neutral` | INTEGER | ya | 0 | Boolean (0/1), sama makna dengan desktop: `1` = koreksi administratif akun cash yang exclude dari cashflow. |
+| `budget_id` | TEXT | tidak | NULL | Anggaran pengeluaran ini, NULL = tanpa anggaran. Sengaja tanpa FK karena saat pull transaksi bisa tiba sebelum anggarannya, lihat [budget.md](budget.md). |
 
 ## Catatan
 

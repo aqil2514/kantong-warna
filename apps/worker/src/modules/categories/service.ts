@@ -102,5 +102,7 @@ export async function deleteCategory(
   await env.DB.prepare("UPDATE categories SET deleted_at = ?1, updated_at = ?1 WHERE id = ?2")
     .bind(now, id)
     .run();
+  // Kategori dihapus lunak di D1, jadi ON DELETE CASCADE tidak jalan: lepaskan dari anggaran di sini.
+  await env.DB.prepare("DELETE FROM budget_categories WHERE category_id = ?1").bind(id).run();
   return { status: "ok" };
 }

@@ -350,6 +350,12 @@ pub fn get() -> Vec<Migration> {
             sql: include_str!("../migrations/0058_cloud_sync_queue_forex.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 59,
+            description: "budgets",
+            sql: include_str!("../migrations/0059_budgets.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

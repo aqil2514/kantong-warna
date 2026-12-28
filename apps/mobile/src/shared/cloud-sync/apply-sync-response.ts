@@ -15,6 +15,7 @@ type Spec<TRow> = {
   // Tabel yang menyimpan baris anak di payload induknya (pivot periode kategori).
   afterUpsert?: (db: SQLiteDatabase, row: TRow) => Promise<void>;
   beforeUpsert?: (db: SQLiteDatabase, row: TRow) => Promise<void>;
+  beforeDelete?: (db: SQLiteDatabase, row: TRow) => Promise<void>;
 };
 
 // rejected = gagal sementara (menahan checkpoint); skipped = gagal permanen yang dicatat tapi tidak menahan checkpoint.
@@ -78,6 +79,7 @@ async function applyOne<TRow>(db: SQLiteDatabase, spec: Spec<TRow>, row: TRow): 
   if (spec.deletedAtOf(row) !== null) {
     // Tombstone untuk baris yang memang tidak ada di sini: tidak ada yang dihapus, jangan dihitung.
     if (!local) return false;
+    await spec.beforeDelete?.(db, row);
     await db.runAsync(`DELETE FROM ${spec.table} WHERE ${spec.key} = ?`, [spec.keyOf(row)]);
   } else {
     await upsertRow(db, spec, row);
@@ -158,6 +160,40 @@ const junctionSpec = <TRow extends { id: string; labelId: string; updatedAt: str
     }
   );
 
+// Transaksi di anggaran yang dihapus tetap ada, tanpa anggaran. updated_at dikembalikan: ini bukan perubahan
+// dari pengguna, jadi tidak boleh mengalahkan versi cloud yang lebih baru (trigger updated_at akan menaikkannya).
+async function detachBudget(db: SQLiteDatabase, budgetId: string) {
+  const linked = await db.getAllAsync<{ id: string; updated_at: string | null }>(
+    "SELECT id, updated_at FROM transactions WHERE budget_id = ?",
+    [budgetId]
+  );
+  for (const transaction of linked) {
+    await db.runAsync("UPDATE transactions SET budget_id = NULL WHERE id = ?", [transaction.id]);
+    await db.runAsync("UPDATE transactions SET updated_at = ? WHERE id = ?", [transaction.updated_at, transaction.id]);
+  }
+}
+
+// Batas dan kategori bawaan datang di dalam baris anggarannya: replace-all. Satu kategori hanya milik satu
+// anggaran, jadi yang datang belakangan mengambilnya.
+async function replaceBudgetChildren(db: SQLiteDatabase, row: NonNullable<SyncResponse["budgets"]>[number]) {
+  await db.runAsync("DELETE FROM budget_limits WHERE budget_id = ?", [row.id]);
+  for (const limit of row.limits) {
+    await db.runAsync(
+      "INSERT INTO budget_limits (id, budget_id, month, amount, one_month) VALUES (?, ?, ?, ?, ?)",
+      [generateId(), row.id, limit.month, limit.amount, limit.oneMonth ? 1 : 0]
+    );
+  }
+  await db.runAsync("DELETE FROM budget_categories WHERE budget_id = ?", [row.id]);
+  for (const categoryId of row.categoryIds) {
+    await db.runAsync("DELETE FROM budget_categories WHERE category_id = ?", [categoryId]);
+    await db.runAsync("INSERT INTO budget_categories (id, budget_id, category_id) VALUES (?, ?, ?)", [
+      generateId(),
+      row.id,
+      categoryId,
+    ]);
+  }
+}
+
 function add(total: ApplyResult, next: ApplyResult) {
   total.applied += next.applied;
   total.rejected += next.rejected;
@@ -208,6 +244,15 @@ export async function applySyncResponse(
   add(total, await applyDebtAccounts(db, response.debtAccounts));
 
   const rest = [
+    {
+      ...idSpec(
+        "budgets",
+        response.budgets ?? [],
+        (r) => ({ name: r.name, kind: r.kind }),
+        replaceBudgetChildren
+      ),
+      beforeDelete: (database: SQLiteDatabase, r: { id: string }) => detachBudget(database, r.id),
+    },
     idSpec("transactions", response.transactions, (r) => ({
       type: r.type,
       amount: r.amount,
@@ -219,6 +264,7 @@ export async function applySyncResponse(
       date: r.date,
       contact_id: r.contactId,
       is_cash_neutral: r.isCashNeutral ? 1 : 0,
+      ...(r.budgetId === undefined ? {} : { budget_id: r.budgetId }),
     })),
     idSpec("debts", response.debts, (r) => ({
       type: r.type,

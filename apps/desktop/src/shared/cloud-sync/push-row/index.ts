@@ -18,6 +18,7 @@ import { pushThirdPartyFundRow } from "./push-third-party-fund-row";
 import { pushForexAccountRow } from "./push-forex-account-row";
 import { pushForexPurchaseRow } from "./push-forex-purchase-row";
 import { pushForexSaleRow } from "./push-forex-sale-row";
+import { pushBudgetRow } from "./push-budget-row";
 
 export async function pushRowPayload(
   creds: CloudSyncCredentials,
@@ -63,5 +64,7 @@ export async function pushRowPayload(
       return pushForexPurchaseRow(creds, id);
     case "forex_sales":
       return pushForexSaleRow(creds, id);
+    case "budgets":
+      return pushBudgetRow(creds, id);
   }
 }

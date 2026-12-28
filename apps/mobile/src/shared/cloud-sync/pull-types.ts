@@ -37,6 +37,16 @@ export type SyncResponse = {
       description: string | null;
       contactId: string | null;
       isCashNeutral: boolean;
+      // Tidak dikirim oleh Worker lama: isian lokal dibiarkan.
+      budgetId?: string | null;
+    }
+  >;
+  budgets?: Array<
+    SyncRow & {
+      name: string;
+      kind: "monthly" | "once";
+      categoryIds: string[];
+      limits: Array<{ month: string; amount: number; oneMonth: boolean }>;
     }
   >;
   debts: Array<
