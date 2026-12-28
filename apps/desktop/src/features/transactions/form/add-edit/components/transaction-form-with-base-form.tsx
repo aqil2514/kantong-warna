@@ -12,6 +12,7 @@ import {
 } from "../context/transaction-form-fields-context";
 import { FieldNote } from "./fields/field-note";
 import { FieldAccountsRow } from "./fields/field-accounts-row";
+import { FieldBudget } from "./fields/field-budget";
 import { OptionalFields } from "./optional-fields";
 import { FieldTransactionType } from "./fields/field-transaction-type";
 import { FieldAmount } from "./fields/field-amount";
@@ -78,6 +79,7 @@ export function TransactionFormWithBaseForm({
             <FieldAmount />
             <FieldNote />
             <FieldAccountsRow />
+            <FieldBudget />
             <RequiredContact />
             <FieldDebtAction />
             <FieldInvestment />

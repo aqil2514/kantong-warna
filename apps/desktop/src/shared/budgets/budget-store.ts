@@ -35,7 +35,7 @@ export type BudgetUsage = { budget: Budget; limit: number; spent: number; remain
 export type BudgetOverview = { items: BudgetUsage[]; unassigned: { count: number; total: number } };
 
 // Sama dengan canHaveBudget, dalam SQL.
-const COUNTED = `type = 'expense' AND is_cash_neutral = 0
+const COUNTED = `transactions.type = 'expense' AND transactions.is_cash_neutral = 0
   AND NOT EXISTS (SELECT 1 FROM accounts WHERE accounts.id = transactions.account_id AND accounts.account_type = 'third_party')`;
 
 export async function loadBudgets(db: Db): Promise<Budget[]> {
@@ -182,4 +182,32 @@ export async function loadBudgetOverview(db: Db, month: string): Promise<BudgetO
     }),
     unassigned: { count: unassigned[0]?.count ?? 0, total: unassigned[0]?.total ?? 0 },
   };
+}
+
+export type BudgetTransaction = { id: string; note: string; amount: number; date: string; category: string | null };
+
+const LISTED = `SELECT transactions.id, transactions.note, transactions.amount, transactions.date, categories.name AS category
+  FROM transactions LEFT JOIN categories ON categories.id = transactions.category_id`;
+
+/** Pengeluaran bulan itu yang belum masuk anggaran mana pun, terbaru dulu. */
+export async function loadUnassigned(db: Db, month: string): Promise<BudgetTransaction[]> {
+  return db.select<BudgetTransaction[]>(
+    `${LISTED}
+     WHERE ${COUNTED} AND substr(transactions.date, 1, 7) = $1
+       AND (transactions.budget_id IS NULL OR transactions.budget_id NOT IN (SELECT id FROM budgets))
+     ORDER BY transactions.date DESC, transactions.id DESC`,
+    [month]
+  );
+}
+
+export async function loadBudgetTransactions(db: Db, budgetId: string, limit: number): Promise<BudgetTransaction[]> {
+  return db.select<BudgetTransaction[]>(
+    `${LISTED} WHERE transactions.budget_id = $1 AND transactions.type = 'expense'
+     ORDER BY transactions.date DESC, transactions.id DESC LIMIT $2`,
+    [budgetId, limit]
+  );
+}
+
+export async function assignBudget(db: Db, transactionId: string, budgetId: string): Promise<void> {
+  await db.execute("UPDATE transactions SET budget_id = $1 WHERE id = $2", [budgetId, transactionId]);
 }

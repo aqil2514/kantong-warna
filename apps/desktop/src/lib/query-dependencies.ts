@@ -37,6 +37,7 @@ import { investmentSalesQueryKey } from "@/shared/investments/use-investment-sal
 import { investmentHoldingSummaryQueryKey } from "@/shared/investments/use-investment-holding-summary";
 import { thirdPartyFundsQueryKey } from "@/features/third-party/content/history/use-third-party-funds";
 import { thirdPartySummaryQueryKey } from "@/features/third-party/content/balances/use-third-party-summary";
+import { budgetsQueryKey } from "@/shared/budgets/budget-queries";
 
 // Peta ketergantungan query key lintas fitur: kalau data sebuah DOMAIN
 // berubah (mis. transaksi ditambah/diedit/dihapus), semua query key di
@@ -79,6 +80,7 @@ export const QUERY_DEPENDENCIES = {
     forexSalesQueryKey, // jual valas / hapus transaksi mengubah forex_sales
     forexHoldingQueryKey, // sisa unit & average cost valas ikut berubah
     forexAccountQueryKey, // kartu daftar valas (sisa unit) ikut berubah
+    budgetsQueryKey, // terpakai & sisa anggaran dihitung dari transaksi
   ],
   accounts: [
     accountsQueryKey,
@@ -91,7 +93,7 @@ export const QUERY_DEPENDENCIES = {
     forexAccountQueryKey, // edit akun valas bisa menulis forex_accounts
   ],
   accountGroups: [accountGroupsQueryKey, accountGroupBalancesQueryKey, balanceTrendQueryKey],
-  categories: [categoriesQueryKey],
+  categories: [categoriesQueryKey, budgetsQueryKey], // hapus kategori melepasnya dari anggaran
   categoryPeriods: [categoryPeriodsQueryKey],
   contacts: [contactsQueryKey],
   // Prefix: ["labels"] mencakup semua labelsQueryKey(scope) dan labelListQueryKey. Rename/hapus label mengubah

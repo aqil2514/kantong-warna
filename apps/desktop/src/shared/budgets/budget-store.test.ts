@@ -9,7 +9,16 @@ import { createTestDb } from "@/shared/forex/test/sqlite-test-db";
 import { applySyncResponse } from "@/shared/cloud-sync/pull-sync";
 import type { SyncResponse } from "@/shared/cloud-sync/worker-client";
 import { deleteTransaction } from "@/shared/transactions/delete-transaction";
-import { deleteBudget, loadBudgetOverview, loadBudgets, saveBudget, type SaveBudgetInput } from "./budget-store";
+import {
+  assignBudget,
+  deleteBudget,
+  loadBudgetOverview,
+  loadBudgets,
+  loadBudgetTransactions,
+  loadUnassigned,
+  saveBudget,
+  type SaveBudgetInput,
+} from "./budget-store";
 
 // Aturan anggaran di atas SQLite asli dengan semua migrasi. Nomor = docs/concept/aturan-anggaran.md.
 vi.mock("@/lib/db", async (original) => ({ ...(await original<object>()), getDb: vi.fn() }));
@@ -210,6 +219,22 @@ describe("15 dan 16", () => {
     expect(budgetOf(taken)).toBe(other.id);
     expect(budgetOf(lastMonth)).toBeNull();
     expect(budgetOf(transport)).toBeNull();
+  });
+});
+
+describe("daftar", () => {
+  it("belum masuk anggaran: terbaru dulu, hilang setelah diisi", async () => {
+    const { id } = await saveBudget(db, budget());
+    const older = await createTransaction(values({ budget_id: null, date: "2026-12-01T10:00" }));
+    const newer = await createTransaction(values({ budget_id: null, category_id: "jajan", date: "2026-12-05T10:00" }));
+    await createTransaction(values({ budget_id: null, date: "2026-11-05T10:00" }));
+
+    expect((await loadUnassigned(db, "2026-12")).map((row) => row.id)).toEqual([newer, older]);
+    expect((await loadUnassigned(db, "2026-12"))[0]).toMatchObject({ category: "Jajan", amount: 1000 });
+
+    await assignBudget(db, newer, id);
+    expect((await loadUnassigned(db, "2026-12")).map((row) => row.id)).toEqual([older]);
+    expect((await loadBudgetTransactions(db, id, 2)).map((row) => row.id)).toEqual([newer]);
   });
 });
 
