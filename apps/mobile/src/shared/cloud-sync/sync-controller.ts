@@ -142,7 +142,33 @@ export function createSyncController({
     return syncAll(true);
   }
 
-  return { getSnapshot: () => snapshot, refreshPending, pushIfPending, onAppActive, syncNow };
+  // URL/token baru disimpan: status disesuaikan saat itu juga, tanpa mengirim atau menarik apa pun
+  // (pengirimannya tetap lewat jalur biasa).
+  async function onConfigChanged(): Promise<void> {
+    backoffUntil = 0;
+    try {
+      const creds = await getCredentials();
+      if (!creds) update({ status: "off", lastError: null });
+      else if (!busy) update({ status: "idle", lastError: null, pending: await countPending() });
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  // Sync manual di luar controller (tombol di Pengaturan) berhasil: catat supaya status tidak basi.
+  async function markSynced(): Promise<void> {
+    update({ status: "idle", lastSyncAt: now(), lastError: null, pending: await countPending() });
+  }
+
+  return {
+    getSnapshot: () => snapshot,
+    refreshPending,
+    pushIfPending,
+    onAppActive,
+    syncNow,
+    onConfigChanged,
+    markSynced,
+  };
 }
 
 export type SyncController = ReturnType<typeof createSyncController>;

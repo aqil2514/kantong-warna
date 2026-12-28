@@ -62,7 +62,7 @@ const INPUT_CLASS = "h-11 rounded-2xl bg-neutral-50 px-3.5 py-0 text-[13px] text
 export default function SettingsPage() {
   const db = useDatabase();
   const insets = useSafeAreaInsets();
-  const { snapshot, reloadConfig, refreshPending } = useCloudSync();
+  const { snapshot, reloadConfig, refreshPending, markSynced } = useCloudSync();
   const [url, setUrl] = useState("");
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Status>({ pending: 0, rejected: 0 });
@@ -156,6 +156,7 @@ export default function SettingsPage() {
                   }
                   const pulled = await runPull(db, credentials());
                   const attachments = await runAttachmentPull(db, credentials());
+                  await markSynced();
                   Alert.alert(
                     "Selesai",
                     `Terkirim ${sent.sent}, gagal ${sent.failed}. Ditarik ${pulled.applied}, ditolak ${pulled.rejected}, dilewati ${pulled.skipped}${
@@ -264,6 +265,7 @@ export default function SettingsPage() {
                 run(async () => {
                   await save();
                   const result = await flushPushQueue(db, credentials(), undefined, undefined, { includeExhausted: true });
+                  if (!result.aborted) await markSynced();
                   Alert.alert(
                     "Selesai",
                     `Terkirim ${result.sent}, gagal ${result.failed}${result.aborted ? " (berhenti: jaringan bermasalah)" : ""}.`

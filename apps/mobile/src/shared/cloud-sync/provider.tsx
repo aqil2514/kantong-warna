@@ -14,6 +14,8 @@ type CloudSyncContextValue = {
   syncNow: () => Promise<boolean>;
   // Panggil setelah URL/token diubah supaya kredensial yang di-cache dibaca ulang.
   reloadConfig: () => void;
+  // Dipanggil setelah sync manual di luar controller berhasil.
+  markSynced: () => Promise<void>;
   refreshPending: () => Promise<void>;
 };
 
@@ -61,10 +63,17 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
 
   const reloadConfig = useCallback(() => {
     credentialsRef.current = null;
-  }, []);
+    void controller.onConfigChanged();
+  }, [controller]);
 
   const value = useMemo<CloudSyncContextValue>(
-    () => ({ snapshot, syncNow: controller.syncNow, reloadConfig, refreshPending: controller.refreshPending }),
+    () => ({
+      snapshot,
+      syncNow: controller.syncNow,
+      reloadConfig,
+      refreshPending: controller.refreshPending,
+      markSynced: controller.markSynced,
+    }),
     [snapshot, controller, reloadConfig]
   );
 
