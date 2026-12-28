@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ import {
 } from "lucide-react-native";
 import { OptionPicker, type OptionPickerRef } from "@/components/query/shared/option-picker";
 import { applyKeypadKey, calculatorValue, formatExpression } from "@/components/forms/form-fields/calculator-input";
-import { FormFieldDate, FormFieldDescription, FormFieldNumber } from "@/components/forms/form-fields";
+import { FormFieldDate, FormFieldDescription } from "@/components/forms/form-fields";
 import { useDismissOnBack } from "@/components/use-dismiss-on-back";
 import { AccountPickerSheet, type AccountPickerSheetRef } from "@/features/accounts/content/account-picker-sheet";
 import {
@@ -34,6 +34,8 @@ import { FormFieldContact } from "../form/fields/form-field-contact";
 import { transactionSchema, type TransactionFormOutput, type TransactionFormValues } from "../form/schema";
 import { useTransactionDebtFields } from "../form/use-transaction-debt-fields";
 import { useTransactionForexFields } from "../form/use-transaction-forex-fields";
+import { applyFieldKey } from "../form/field-keys";
+import { ForexAmountFields, type ForexField } from "../form/forex-amount-fields";
 import { DetailRow } from "./detail-row";
 import { useRowName } from "./use-row-name";
 
@@ -119,8 +121,24 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
 
     const amountLocked = debt.debtFieldsLocked || forexKind !== null;
     const keypadOpen = expression !== null && !amountLocked;
-    const closeKeypad = useCallback(() => setExpression(null), []);
-    useDismissOnBack(keypadOpen, closeKeypad);
+    // Kolom valas yang sedang diisi; keypad-nya memakai tempat yang sama dengan kalkulator nominal.
+    const [forexField, setForexField] = useState<ForexField | null>(null);
+    const fieldKeypadOpen = forexKind !== null && forexField !== null;
+    const closeKeypad = useCallback(() => {
+      setExpression(null);
+      setForexField(null);
+    }, []);
+    useDismissOnBack(keypadOpen || fieldKeypadOpen, closeKeypad);
+
+    function handleFieldKey(key: string) {
+      if (!forexField) return;
+      if (key === "next") {
+        setForexField(forexField === "unit" ? "rate" : null);
+        return;
+      }
+      const next = applyFieldKey(String(form.getValues(forexField) ?? ""), key);
+      setValue(forexField, next === "" ? null : next, { shouldValidate: formState.isSubmitted });
+    }
 
     function handleKey(key: string) {
       const next = applyKeypadKey(expression ?? "", key);
@@ -136,7 +154,7 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
 
     const errors = [
       invalidExpression ? "Hitungan tidak bisa diselesaikan" : null,
-      ...(["amount", "account_id", "transfer_account_id", "note", "date"] as const).map(
+      ...(["unit", "rate", "amount", "account_id", "transfer_account_id", "note", "date"] as const).map(
         (name) => formState.errors[name]?.message
       ),
     ].filter(Boolean);
@@ -204,7 +222,7 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
               accessibilityLabel="Catatan"
               value={note}
               onChangeText={(next) => setValue("note", next, { shouldValidate: formState.isSubmitted })}
-              onFocus={() => setExpression(null)}
+              onFocus={closeKeypad}
               placeholder="Tulis catatan…"
               placeholderTextColor="#A5A3BA"
               className="p-0 text-sm font-bold text-neutral-900"
@@ -243,23 +261,21 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
           {(forexKind || debt.involvesDebtAccount) && (
             <View className="gap-3 rounded-[20px] bg-white p-3">
               {forexKind && (
-                <>
-                  <FormFieldNumber form={form} name="unit" label={`Jumlah ${currency}`} placeholder="Mis. 50" grouped decimal />
-                  <FormFieldNumber
-                    form={form}
-                    name="rate"
-                    label={`Kurs per ${currency}`}
-                    placeholder="Mis. 16.250"
-                    prefix="Rp"
-                    grouped
-                    decimal
-                  />
-                  <Text className="text-xs text-neutral-500">
-                    {forexKind === "sale"
-                      ? "Modal rata-rata keluar dari akun valas, selisih kursnya dicatat di akun kas."
-                      : "Modal akun valas bertambah sebesar nominal di atas."}
-                  </Text>
-                </>
+                <ForexAmountFields
+                  currency={currency}
+                  unit={unit}
+                  rate={rate}
+                  focused={forexField}
+                  onFocus={(field) => {
+                    Keyboard.dismiss();
+                    setForexField(field);
+                  }}
+                  hint={
+                    forexKind === "sale"
+                      ? "Ubah unit atau kurs: modal dan selisih kurs ikut dihitung ulang."
+                      : "Modal akun valas bertambah sebesar nominal di atas."
+                  }
+                />
               )}
               {debt.involvesDebtAccount && <FormFieldContact control={control} disabled={debt.debtFieldsLocked} />}
               {debt.needsDebtAction && debt.settlementDirection && (
@@ -314,7 +330,18 @@ export const TransactionEditor = forwardRef<TransactionEditorRef, TransactionEdi
 
         <View className="gap-2 rounded-t-3xl bg-white px-5 pt-3" style={{ paddingBottom: insets.bottom + 14 }}>
           {errors.length > 0 && <Text className="text-sm text-red-600">{errors.join(". ")}</Text>}
-          {keypadOpen ? (
+          {fieldKeypadOpen ? (
+            <>
+              <Keypad onPress={handleFieldKey} variant="fields" />
+              <Pressable
+                accessibilityRole="button"
+                onPress={closeKeypad}
+                className="h-12 items-center justify-center rounded-full bg-navy"
+              >
+                <Text className="text-[15px] font-extrabold text-white">OK</Text>
+              </Pressable>
+            </>
+          ) : keypadOpen ? (
             <>
               <Text className="min-h-5 text-right text-[13px] text-neutral-600" numberOfLines={1}>
                 {formatExpression(expression) || " "}

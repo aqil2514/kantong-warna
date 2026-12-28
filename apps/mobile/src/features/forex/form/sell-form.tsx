@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
 import {
@@ -10,7 +10,8 @@ import {
   FormFieldToggleGroup,
 } from "@/components/forms/form-fields";
 import { SellAllCheckbox } from "@/features/investments/form/sell-all-checkbox";
-import { formatSignedCurrency, formatUnit } from "@/features/investments/content/pl";
+import { HoldingCard } from "@/features/investments/content/holding-card";
+import { formatSignedCurrency } from "@/features/investments/content/pl";
 import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
 import { deriveRate } from "./derive-rate";
 import { forexSellFormSchema, type ForexSellFormOutput, type ForexSellFormValues } from "./schema";
@@ -21,6 +22,7 @@ const RATE_MODE_OPTIONS = [
 ];
 
 type Props = {
+  accountName: string;
   defaultValues: ForexSellFormValues;
   cashAccountOptions: { value: string; label: string }[];
   currency: string;
@@ -37,7 +39,8 @@ export function ForexSellForm({ defaultValues, onSubmit, isPending, ...rest }: P
       defaultValues={defaultValues}
       onSubmit={onSubmit}
       isPending={isPending}
-      submitLabel="Simpan Penjualan"
+      submitLabel="Simpan penjualan"
+      screenTitle="Jual valas"
     >
       {(form) => <Fields form={form} {...rest} />}
     </BaseForm>
@@ -50,11 +53,12 @@ function Hint({ children }: { children: string }) {
 
 function Fields({
   form,
+  accountName,
   cashAccountOptions,
   currency,
   remainingUnit,
   averageCost,
-}: Pick<Props, "cashAccountOptions" | "currency" | "remainingUnit" | "averageCost"> & {
+}: Pick<Props, "accountName" | "cashAccountOptions" | "currency" | "remainingUnit" | "averageCost"> & {
   form: UseFormReturn<ForexSellFormValues, unknown, ForexSellFormOutput>;
 }) {
   const [mode, unit, rateInput] = useWatch({ control: form.control, name: ["rate_mode", "unit", "rate_input"] });
@@ -74,9 +78,13 @@ function Fields({
 
   return (
     <>
-      <Text className="text-sm text-neutral-500">
-        Sisa yang bisa dijual: {formatUnit(remainingUnit)} {unitName} · Average cost {formatCurrencyPrecise(averageCost)}
-      </Text>
+      <HoldingCard
+        accountName={accountName}
+        action="dijual"
+        remainingUnit={remainingUnit}
+        unitLabel={currency}
+        averageCost={averageCost}
+      />
 
       <FormFieldNumber
         form={form}
@@ -111,10 +119,12 @@ function Fields({
       <FormFieldText form={form} name="note" label="Catatan" placeholder={`Mis. Jual ${unitName}`} />
 
       {proceeds != null && realizedPl != null && (
-        <Text className="text-xs text-neutral-500">
-          Kas menerima {formatCurrency(proceeds)} · Realized P/L {formatSignedCurrency(realizedPl)} (berdasarkan
-          average cost saat ini)
-        </Text>
+        <View className={`rounded-[18px] px-3.5 py-3 ${realizedPl < 0 ? "bg-red-100" : "bg-green-100"}`}>
+          <Text className={`text-[13px] font-bold leading-5 ${realizedPl < 0 ? "text-red-700" : "text-green-700"}`}>
+            Kas menerima {formatCurrency(proceeds)} · Realized P/L {formatSignedCurrency(realizedPl)} (berdasarkan
+            average cost saat ini)
+          </Text>
+        </View>
       )}
     </>
   );

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { Alert, Text } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { toLocalDateTime } from "@/lib/utils/local-datetime";
 import { deriveRate } from "@/features/forex/form/derive-rate";
@@ -43,6 +43,9 @@ export default function NewForexPurchasePage() {
     ).then((row) => setAccount(row ? { name: row.name, currency: row.currency ?? "" } : null));
   }, [db, id]);
 
+  // Dibuat sekali per akun: objek baru tiap render akan me-reset isian form.
+  const defaultValues = useMemo(() => account && emptyPurchaseValues(account.currency), [account]);
+
   async function handleSubmit(values: ForexPurchaseFormOutput) {
     const rate = deriveRate(values.rate_mode, values.rate_input, values.unit);
     if (rate == null) {
@@ -71,23 +74,22 @@ export default function NewForexPurchasePage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Beli Valas" }} />
-      <KeyboardAwareScrollView className="flex-1 bg-neutral-50" contentContainerClassName="gap-4 p-4 pb-12" bottomOffset={20}>
-        {account ? (
-          <>
-            <Text className="text-sm text-neutral-500">Akun: {account.name}</Text>
-            <ForexPurchaseForm
-              defaultValues={emptyPurchaseValues(account.currency)}
-              cashAccountOptions={cashAccountOptions}
-              currency={account.currency}
-              onSubmit={handleSubmit}
-              isPending={isPending}
-            />
-          </>
-        ) : (
-          <Text className="text-neutral-500">Memuat...</Text>
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {account && defaultValues ? (
+        <ForexPurchaseForm
+          accountName={account.name}
+          defaultValues={defaultValues}
+          cashAccountOptions={cashAccountOptions}
+          currency={account.currency}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Beli valas" />
+          <Text className="px-5 text-neutral-500">Memuat...</Text>
+        </View>
+      )}
     </>
   );
 }

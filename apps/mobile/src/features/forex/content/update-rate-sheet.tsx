@@ -6,6 +6,8 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { SheetModal } from "@/components/sheet-modal";
 import { useDatabase } from "@/lib/database";
 import { BaseForm } from "@/components/forms/base-form";
+import { CardStyleContext } from "@/components/forms/card-style";
+import { PillButton } from "@/components/pill-button";
 import { FormFieldNumber, FormFieldToggleGroup } from "@/components/forms/form-fields";
 import { formatCurrencyPrecise } from "@/lib/utils";
 import { updateForexRate } from "@/shared/forex";
@@ -77,12 +79,12 @@ export const UpdateRateSheet = forwardRef<UpdateRateSheetRef, Props>(function Up
       backdropComponent={(props) => <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />}
     >
       <BottomSheetScrollView
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 16 }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text className="mb-1 text-lg font-semibold text-neutral-900">Update Kurs</Text>
-        <Text className="mb-3 text-sm text-neutral-500">
+        <Text className="mb-1 text-base font-extrabold text-neutral-900">Perbarui kurs</Text>
+        <Text className="mb-3 text-xs leading-5 text-neutral-600">
           Hanya mengubah kurs, nilai terkini, dan Unrealized P/L. Modal (saldo akun) tidak berubah. Kurs saat ini{" "}
           {formatCurrencyPrecise(currentRate)} per {currency || "unit"}.
         </Text>
@@ -92,9 +94,15 @@ export const UpdateRateSheet = forwardRef<UpdateRateSheetRef, Props>(function Up
           defaultValues={defaultValues}
           onSubmit={handleSubmit}
           isPending={isPending}
-          submitLabel="Simpan"
+          renderFooter={(submit) => (
+            <PillButton label={isPending ? "Menyimpan..." : "Simpan"} variant="primary" disabled={isPending} onPress={submit} />
+          )}
         >
-          {(form) => <Fields form={form} currency={currency} remainingUnit={remainingUnit} canUseTotal={canUseTotal} />}
+          {(form) => (
+            <CardStyleContext.Provider value>
+              <Fields form={form} currency={currency} remainingUnit={remainingUnit} canUseTotal={canUseTotal} />
+            </CardStyleContext.Provider>
+          )}
         </BaseForm>
       </BottomSheetScrollView>
     </SheetModal>
@@ -140,7 +148,7 @@ function Fields({
         decimal
         inBottomSheet
       />
-      <Text className="-mt-2 text-xs text-neutral-500">
+      <Text className="-mt-2 text-xs leading-5 text-neutral-600">
         {effectiveMode === "total"
           ? `Salin "Nilai IDR" dari aplikasi bank untuk ${remainingUnit} ${currency}.${rate != null ? ` Setara ${formatCurrencyPrecise(rate)} per ${currency}.` : ""}`
           : canUseTotal

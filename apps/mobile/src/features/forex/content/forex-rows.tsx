@@ -1,9 +1,10 @@
 import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/badge";
 import { formatDate, formatSignedCurrency, formatUnit } from "@/features/investments/content/pl";
 import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
 import type { ForexPurchaseRow, ForexSaleRow } from "@/shared/forex/forex-queries";
+
+const ROW_CLASS = "flex-row items-center gap-2.5 rounded-[20px] bg-white px-3.5 py-2.5";
 
 // Mengetuk baris membuka transaksinya: lihat dan hapus di sana (riwayat valas ikut terhapus bersamanya).
 export function ForexPurchaseRowItem({
@@ -16,23 +17,16 @@ export function ForexPurchaseRowItem({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
-      className="flex-row items-center justify-between gap-2 rounded-md border border-neutral-200 p-3"
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      <View className="gap-0.5">
-        <Text className="text-sm font-medium text-neutral-900">{formatDate(purchase.date)}</Text>
-        <Text className="text-xs text-neutral-500">
+    <Pressable className={ROW_CLASS} disabled={!onPress} onPress={onPress}>
+      <View className="flex-1">
+        <Text className="text-[13px] font-bold text-neutral-900">
           {formatUnit(purchase.unit)} {currency} × {formatCurrencyPrecise(purchase.rate)}
         </Text>
+        <Text className="text-[11px] text-neutral-600">{formatDate(purchase.date)}</Text>
       </View>
-      <View className="flex-row items-center gap-2">
-        <View className="items-end gap-1">
-          <Text className="text-sm font-medium text-neutral-900">{formatCurrency(purchase.amount)}</Text>
-          {purchase.isDirect && <Badge label="Langsung" />}
-        </View>
-        {onPress && <Ionicons name="chevron-forward" size={16} color="#A5A3BA" />}
+      <View className="items-end gap-1">
+        <Text className="text-[13px] font-extrabold text-neutral-900">{formatCurrency(purchase.amount)}</Text>
+        {purchase.isDirect && <Badge label="Langsung" />}
       </View>
     </Pressable>
   );
@@ -50,23 +44,18 @@ export function ForexSaleRowItem({
   const toneClass = sale.realizedPl >= 0 ? "text-green-700" : "text-red-700";
 
   return (
-    <Pressable
-      className="flex-row items-center justify-between gap-2 rounded-md border border-neutral-200 p-3"
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      <View className="gap-0.5">
-        <Text className="text-sm font-medium text-neutral-900">{formatDate(sale.date)}</Text>
-        <Text className="text-xs text-neutral-500">
+    <Pressable className={ROW_CLASS} disabled={!onPress} onPress={onPress}>
+      <View className="flex-1">
+        <Text className="text-[13px] font-bold text-neutral-900">
           {formatUnit(sale.unit)} {currency} × {formatCurrencyPrecise(sale.rate)}
         </Text>
+        <Text className="text-[11px] text-neutral-600">
+          {formatDate(sale.date)} · rata-rata beli {formatCurrencyPrecise(sale.averageCost)}
+        </Text>
       </View>
-      <View className="flex-row items-center gap-2">
-        <View className="items-end gap-0.5">
-          <Text className={`text-sm font-medium ${toneClass}`}>{formatSignedCurrency(sale.realizedPl)}</Text>
-          <Text className="text-xs text-neutral-500">Average cost {formatCurrencyPrecise(sale.averageCost)}</Text>
-        </View>
-        {onPress && <Ionicons name="chevron-forward" size={16} color="#A5A3BA" />}
+      <View className="items-end">
+        <Text className="text-[13px] font-extrabold text-neutral-900">{formatCurrency(sale.unit * sale.rate)}</Text>
+        <Text className={`text-[13px] font-extrabold ${toneClass}`}>{formatSignedCurrency(sale.realizedPl)}</Text>
       </View>
     </Pressable>
   );

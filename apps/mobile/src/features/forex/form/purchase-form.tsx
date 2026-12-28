@@ -1,4 +1,4 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
 import {
@@ -23,6 +23,7 @@ const RATE_MODE_OPTIONS = [
 ];
 
 type Props = {
+  accountName: string;
   defaultValues: ForexPurchaseFormValues;
   cashAccountOptions: { value: string; label: string }[];
   currency: string;
@@ -30,7 +31,7 @@ type Props = {
   isPending: boolean;
 };
 
-export function ForexPurchaseForm({ defaultValues, cashAccountOptions, currency, onSubmit, isPending }: Props) {
+export function ForexPurchaseForm({ accountName, defaultValues, cashAccountOptions, currency, onSubmit, isPending }: Props) {
   return (
     <BaseForm
       schema={forexPurchaseFormSchema}
@@ -38,8 +39,14 @@ export function ForexPurchaseForm({ defaultValues, cashAccountOptions, currency,
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel="Simpan"
+      screenTitle="Beli valas"
     >
-      {(form) => <Fields form={form} cashAccountOptions={cashAccountOptions} currency={currency} />}
+      {(form) => (
+        <>
+          <Text className="text-xs text-neutral-600">Akun: {accountName}</Text>
+          <Fields form={form} cashAccountOptions={cashAccountOptions} currency={currency} />
+        </>
+      )}
     </BaseForm>
   );
 }
@@ -100,9 +107,11 @@ function Fields({
       />
       {mode === "total" && rate != null && <Hint>{`≈ ${formatCurrencyPrecise(rate)} per ${unitName}`}</Hint>}
       {rate != null && (
-        <Text className="text-xs text-neutral-500">
-          {isDirect ? "Modal bertambah" : "Kas keluar"} {formatCurrency(unitNumber * rate)}
-        </Text>
+        <View className="rounded-[18px] bg-green-100 px-3.5 py-3">
+          <Text className="text-[13px] font-bold text-green-700">
+            {isDirect ? "Modal bertambah" : "Kas keluar"} {formatCurrency(unitNumber * rate)}
+          </Text>
+        </View>
       )}
 
       <FormFieldDate form={form} name="date" label="Tanggal" />

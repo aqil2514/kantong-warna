@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Calendar, ChevronDown, Paperclip, Tag, Text as TextIcon, X, type LucideIcon } from "lucide-react-native";
 import { applyKeypadKey, calculatorValue, formatExpression } from "@/components/forms/form-fields/calculator-input";
-import { FormFieldDate, FormFieldDescription, FormFieldNumber } from "@/components/forms/form-fields";
+import { FormFieldDate, FormFieldDescription } from "@/components/forms/form-fields";
 import { AccountPickerSheet, type AccountPickerSheetRef } from "@/features/accounts/content/account-picker-sheet";
 import {
   CategoryPickerSheet,
@@ -24,6 +24,8 @@ import { FormFieldContact } from "../form/fields/form-field-contact";
 import { transactionSchema, type TransactionFormOutput, type TransactionFormValues } from "../form/schema";
 import { useTransactionDebtFields } from "../form/use-transaction-debt-fields";
 import { useTransactionForexFields } from "../form/use-transaction-forex-fields";
+import { applyFieldKey } from "../form/field-keys";
+import { ForexAmountFields, type ForexField } from "../form/forex-amount-fields";
 import { splitCategoryName, TILE_COLORS, visibleShortcuts } from "./category-tile";
 import { TYPES } from "./transaction-types";
 import { Keypad } from "./keypad";
@@ -123,8 +125,19 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
       };
     }, [db, accountId]);
 
+    const [forexField, setForexField] = useState<ForexField>("unit");
+
     function handleKey(key: string) {
-      setExpression((prev) => applyKeypadKey(prev, key));
+      if (!forexKind) {
+        setExpression((prev) => applyKeypadKey(prev, key));
+        return;
+      }
+      if (key === "next") {
+        setForexField(forexField === "unit" ? "rate" : "unit");
+        return;
+      }
+      const next = applyFieldKey(String(form.getValues(forexField) ?? ""), key);
+      setValue(forexField, next === "" ? null : next, { shouldValidate: formState.isSubmitted });
     }
 
     const invalidExpression = !forexKind && calculatorValue(expression) === null;
@@ -160,7 +173,7 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
 
     const errors = [
       invalidExpression ? "Hitungan tidak bisa diselesaikan" : null,
-      ...(["amount", "account_id", "transfer_account_id", "note", "date"] as const).map(
+      ...(["unit", "rate", "amount", "account_id", "transfer_account_id", "note", "date"] as const).map(
         (name) => formState.errors[name]?.message
       ),
     ].filter(Boolean);
@@ -244,23 +257,20 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
             )}
 
             {forexKind && (
-              <View className="gap-3">
-                <FormFieldNumber form={form} name="unit" label={`Jumlah ${currency}`} placeholder="Mis. 50" grouped decimal />
-                <FormFieldNumber
-                  form={form}
-                  name="rate"
-                  label={`Kurs per ${currency}`}
-                  placeholder="Mis. 16.250"
-                  prefix="Rp"
-                  grouped
-                  decimal
-                />
-                <Text className="text-xs text-neutral-500">
-                  {forexKind === "sale"
+              <ForexAmountFields
+                currency={currency}
+                unit={unit}
+                rate={rate}
+                focused={forexField}
+                onFocus={setForexField}
+                hint={
+                  forexKind === "sale"
                     ? "Modal rata-rata keluar dari akun valas, selisih kursnya dicatat di akun kas."
-                    : "Modal akun valas bertambah sebesar nominal di atas."}
-                </Text>
-              </View>
+                    : type === "transfer"
+                      ? `Tanpa kas? Pakai tab Masuk, lalu pilih akun ${currency}.`
+                      : "Modal akun valas bertambah sebesar nominal di atas."
+                }
+              />
             )}
             {debt.involvesDebtAccount && <FormFieldContact control={control} />}
             {debt.needsDebtAction && debt.settlementDirection && (
@@ -303,7 +313,7 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
 
             {showDescription && <FormFieldDescription form={form} name="description" label="Deskripsi (opsional)" />}
 
-            <Keypad onPress={handleKey} disabled={forexKind !== null} />
+            <Keypad onPress={handleKey} variant={forexKind ? "fields" : "calculator"} />
 
             {errors.length > 0 && <Text className="text-sm text-red-600">{errors.join(". ")}</Text>}
 
