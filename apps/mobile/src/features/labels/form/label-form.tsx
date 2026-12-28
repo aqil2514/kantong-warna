@@ -1,66 +1,54 @@
-import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { BaseForm } from "@/components/forms/base-form";
-import { FormFieldText, FormFieldToggleGroup } from "@/components/forms/form-fields";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Text, View } from "react-native";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ChipGroup } from "@/components/chip-group";
+import { CardTextField } from "@/components/forms/card-text-field";
+import { FormScreen } from "@/components/forms/form-screen";
 import { SCOPE_OPTIONS } from "../scope-options";
-import { labelSchema } from "./schema";
+import { labelSchema, type LabelFormOutput, type LabelFormValues } from "./schema";
 import type { LabelFormProps } from "../types";
 
 export function LabelForm({
+  title,
   defaultValues,
   onSubmit,
   isPending,
-  submitLabel,
+  submitLabel = "Simpan",
   onDelete,
   lockScope,
   error,
 }: LabelFormProps) {
+  const form = useForm<LabelFormValues, unknown, LabelFormOutput>({
+    resolver: zodResolver(labelSchema),
+    defaultValues,
+  });
+
+  useEffect(() => {
+    form.reset(defaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultValues]);
+
   return (
-    <BaseForm
-      schema={labelSchema}
-      defaultValues={defaultValues}
-      onSubmit={onSubmit}
-      isPending={isPending}
+    <FormScreen
+      title={title}
       submitLabel={submitLabel}
-      renderFooter={
-        onDelete
-          ? (submit) => (
-              <View className="flex-row items-center justify-end gap-2 border-t border-neutral-200 pt-3">
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md border border-red-200 px-4 py-3"
-                  onPress={onDelete}
-                >
-                  <Ionicons name="trash-outline" size={18} color="#E5533D" />
-                  <Text className="font-medium text-red-600">Hapus</Text>
-                </Pressable>
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-3 disabled:opacity-50"
-                  disabled={isPending}
-                  onPress={submit}
-                >
-                  <Ionicons name="checkmark-outline" size={18} color="white" />
-                  <Text className="font-medium text-white">
-                    {isPending ? "Menyimpan..." : (submitLabel ?? "Simpan")}
-                  </Text>
-                </Pressable>
-              </View>
-            )
-          : undefined
-      }
+      onSubmit={() => form.handleSubmit(onSubmit)()}
+      isPending={isPending}
+      onDelete={onDelete}
     >
-      {(form) => (
-        <>
-          <FormFieldText form={form} name="name" label="Nama" placeholder="Mis. Liburan" />
-          <FormFieldToggleGroup
-            form={form}
-            name="scope"
-            label="Berlaku untuk"
-            options={SCOPE_OPTIONS}
-            disabled={lockScope}
-          />
-          {error && <Text className="text-sm text-red-600">{error}</Text>}
-        </>
-      )}
-    </BaseForm>
+      <CardTextField form={form} name="name" label="Nama" placeholder="Mis. Liburan" />
+      <Controller
+        control={form.control}
+        name="scope"
+        render={({ field }) => (
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-neutral-600">Berlaku untuk</Text>
+            <ChipGroup value={field.value} options={SCOPE_OPTIONS} onChange={field.onChange} disabled={lockScope} />
+          </View>
+        )}
+      />
+      {error && <Text className="text-xs text-red-700">{error}</Text>}
+    </FormScreen>
   );
 }

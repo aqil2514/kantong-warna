@@ -5,10 +5,13 @@ export function ChipGroup<T extends string>({
   value,
   options,
   onChange,
+  disabled,
 }: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  // Pilihan terkunci: yang terpilih tetap terlihat, sisanya diredupkan.
+  disabled?: boolean;
 }) {
   return (
     <View className="flex-row flex-wrap gap-1.5">
@@ -18,9 +21,10 @@ export function ChipGroup<T extends string>({
           <Pressable
             key={option.value}
             accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
+            accessibilityState={{ selected: isActive, disabled }}
+            disabled={disabled}
             onPress={() => onChange(option.value)}
-            className={`h-9 justify-center rounded-full px-3.5 ${isActive ? "bg-navy" : "bg-white"}`}
+            className={`h-9 justify-center rounded-full px-3.5 ${isActive ? "bg-navy" : "bg-white"} ${disabled && !isActive ? "opacity-50" : ""}`}
           >
             <Text className={`text-xs font-bold ${isActive ? "text-white" : "text-neutral-900"}`}>{option.label}</Text>
           </Pressable>

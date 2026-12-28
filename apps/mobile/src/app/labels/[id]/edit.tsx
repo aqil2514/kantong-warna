@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { LabelForm } from "@/features/labels/form/label-form";
 import type { LabelFormOutput, LabelFormValues } from "@/features/labels/form/schema";
@@ -54,24 +54,21 @@ export default function EditLabelPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Label" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <LabelForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-            submitLabel="Simpan Perubahan"
-            onDelete={handleDelete}
-            lockScope
-            error={error}
-          />
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <LabelForm
+          title="Edit label"
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          onDelete={handleDelete}
+          lockScope
+          error={error}
+        />
+      ) : (
+        <ScreenHeader title="Edit label" />
+      )}
     </>
   );
 }
