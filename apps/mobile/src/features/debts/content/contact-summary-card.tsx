@@ -1,15 +1,8 @@
 import { Pressable, Text, View } from "react-native";
+import { InitialAvatar } from "@/components/initial-avatar";
 import { formatCurrency } from "@/lib/utils";
 import type { ContactDebtSummary } from "@/shared/debts";
 import { DirectionBadge } from "./debt-badges";
-
-const AVATAR_COLORS = ["#FFD9CC", "#D9D0FF", "#CCEFE4", "#FFE9B8", "#D3E9FC", "#FBD5E6"];
-
-function avatarColor(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
-}
 
 export function ContactSummaryCard({
   contact,
@@ -24,14 +17,7 @@ export function ContactSummaryCard({
   return (
     <Pressable accessibilityRole="button" className="gap-2.5 rounded-[22px] bg-white p-3.5" onPress={onPress}>
       <View className="flex-row items-center gap-2.5">
-        <View
-          className="size-10 items-center justify-center rounded-full"
-          style={{ backgroundColor: avatarColor(contact.contact_id) }}
-        >
-          <Text className="text-[15px] font-extrabold text-neutral-900">
-            {(Array.from(contact.contact_name.trim())[0] ?? "?").toUpperCase()}
-          </Text>
-        </View>
+        <InitialAvatar id={contact.contact_id} name={contact.contact_name} />
         <Text className="flex-1 text-[15px] font-extrabold text-neutral-900" numberOfLines={1}>
           {contact.contact_name}
         </Text>

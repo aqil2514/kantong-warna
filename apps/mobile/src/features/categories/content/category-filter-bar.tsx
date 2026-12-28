@@ -1,6 +1,6 @@
-import { TextInput, View } from "react-native";
-import { Search } from "lucide-react-native";
+import { View } from "react-native";
 import { ChipGroup } from "@/components/chip-group";
+import { SearchBox } from "@/components/search-box";
 import {
   CategoryFilterState,
   CategoryStatusFilter,
@@ -28,17 +28,11 @@ export function CategoryFilterBar({
 }) {
   return (
     <View className="gap-3.5 pb-1.5">
-      <View className="h-[46px] flex-row items-center gap-2 rounded-2xl bg-white px-3.5">
-        <Search size={18} color="#77758F" />
-        <TextInput
-          accessibilityLabel="Cari kategori"
-          value={filter.search}
-          onChangeText={(search) => onChange({ ...filter, search })}
-          placeholder="Cari kategori…"
-          placeholderTextColor="#77758F"
-          className="flex-1 py-0 text-sm text-neutral-900"
-        />
-      </View>
+      <SearchBox
+        label="Cari kategori"
+        value={filter.search}
+        onChangeText={(search) => onChange({ ...filter, search })}
+      />
       <ChipGroup value={filter.type} options={TYPE_OPTIONS} onChange={(type) => onChange({ ...filter, type })} />
       <ChipGroup
         value={filter.status}
