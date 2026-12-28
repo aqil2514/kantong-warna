@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
 import {
@@ -9,7 +9,8 @@ import {
   FormFieldToggleGroup,
 } from "@/components/forms/form-fields";
 import { formatCurrency, formatCurrencyPrecise } from "@/lib/utils";
-import { formatSignedCurrency, formatUnit } from "../content/pl";
+import { HoldingCard } from "../content/holding-card";
+import { formatSignedCurrency } from "../content/pl";
 import { computePricePerUnit } from "./derive-purchase";
 import { SellAllCheckbox } from "./sell-all-checkbox";
 import { sellFormSchema, type SellFormOutput, type SellFormValues } from "./schema";
@@ -26,6 +27,7 @@ const PRICE_MODE_OPTIONS = [
 
 type SellFormProps = {
   defaultValues: SellFormValues;
+  accountName: string;
   cashAccountOptions: { value: string; label: string }[];
   unitLabel: string;
   remainingUnit: number;
@@ -34,7 +36,7 @@ type SellFormProps = {
   isPending: boolean;
 };
 
-type FieldsProps = Pick<SellFormProps, "cashAccountOptions" | "unitLabel" | "remainingUnit" | "averageCost"> & {
+type FieldsProps = Pick<SellFormProps, "accountName" | "cashAccountOptions" | "unitLabel" | "remainingUnit" | "averageCost"> & {
   form: UseFormReturn<SellFormValues, unknown, SellFormOutput>;
 };
 
@@ -45,7 +47,8 @@ export function SellForm({ defaultValues, onSubmit, isPending, ...rest }: SellFo
       defaultValues={defaultValues}
       onSubmit={onSubmit}
       isPending={isPending}
-      submitLabel="Simpan Penjualan"
+      submitLabel="Simpan penjualan"
+      screenTitle="Jual"
     >
       {(form) => <SellFormFields form={form} {...rest} />}
     </BaseForm>
@@ -56,7 +59,7 @@ function Hint({ children }: { children: string }) {
   return <Text className="-mt-2 text-xs text-neutral-500">{children}</Text>;
 }
 
-function SellFormFields({ form, cashAccountOptions, unitLabel, remainingUnit, averageCost }: FieldsProps) {
+function SellFormFields({ form, accountName, cashAccountOptions, unitLabel, remainingUnit, averageCost }: FieldsProps) {
   const [status, priceMode, unit, priceInput] = useWatch({
     control: form.control,
     name: ["status", "price_mode", "unit", "price_input"],
@@ -80,9 +83,13 @@ function SellFormFields({ form, cashAccountOptions, unitLabel, remainingUnit, av
 
   return (
     <>
-      <Text className="text-sm text-neutral-500">
-        Sisa yang bisa dijual: {formatUnit(remainingUnit)} {unitName} · Average cost {formatCurrencyPrecise(averageCost)}
-      </Text>
+      <HoldingCard
+        accountName={accountName}
+        action="dijual"
+        remainingUnit={remainingUnit}
+        unitLabel={unitLabel}
+        averageCost={averageCost}
+      />
 
       <FormFieldToggleGroup form={form} name="status" label="Status" options={STATUS_OPTIONS} />
       <Hint>
@@ -126,11 +133,13 @@ function SellFormFields({ form, cashAccountOptions, unitLabel, remainingUnit, av
       <FormFieldDate form={form} name="date" label="Tanggal" />
 
       {proceeds != null && realizedPl != null && (
-        <Text className="text-xs text-neutral-500">
-          {isSettled
-            ? `Kas menerima ${formatCurrency(proceeds)} · Realized P/L ${formatSignedCurrency(realizedPl)} (berdasarkan average cost saat ini)`
-            : `Estimasi hasil ${formatCurrency(proceeds)} · P/L baru dihitung saat Settle`}
-        </Text>
+        <View className={`rounded-[18px] px-3.5 py-3 ${realizedPl < 0 ? "bg-red-100" : "bg-green-100"}`}>
+          <Text className={`text-[13px] font-bold leading-5 ${realizedPl < 0 ? "text-red-700" : "text-green-700"}`}>
+            {isSettled
+              ? `Kas menerima ${formatCurrency(proceeds)} · Realized P/L ${formatSignedCurrency(realizedPl)} (berdasarkan average cost saat ini)`
+              : `Estimasi hasil ${formatCurrency(proceeds)} · P/L baru dihitung saat Settle`}
+          </Text>
+        </View>
       )}
     </>
   );

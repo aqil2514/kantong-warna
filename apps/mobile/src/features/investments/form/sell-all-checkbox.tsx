@@ -1,5 +1,5 @@
-import { Pressable, Text } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
 import { formatUnit } from "../content/pl";
 
 type SellAllCheckboxProps = {
@@ -15,12 +15,18 @@ export function SellAllCheckbox({ checked, remainingUnit, unitLabel, onChange }:
 
   return (
     <Pressable
-      className="-mt-2 flex-row items-center gap-2 disabled:opacity-40"
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled }}
+      className="-mt-2 min-h-9 flex-row items-center gap-2.5 disabled:opacity-40"
       disabled={disabled}
       onPress={() => onChange(!checked)}
     >
-      <Ionicons name={checked ? "checkbox" : "square-outline"} size={22} color={checked ? "#24223F" : "#77758F"} />
-      <Text className="text-sm text-neutral-700">
+      <View
+        className={`size-[22px] items-center justify-center rounded-[7px] border-2 border-navy ${checked ? "bg-navy" : "bg-white"}`}
+      >
+        {checked && <Check size={14} color="#FFFFFF" />}
+      </View>
+      <Text className="text-[13px] font-semibold text-neutral-900">
         {`Semua unit (${formatUnit(remainingUnit)} ${unitLabel || "unit"})`}
       </Text>
     </Pressable>

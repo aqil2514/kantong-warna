@@ -8,8 +8,11 @@ export function SettlementBreakdown({ purchases }: { purchases: InvestmentPurcha
   const pending = sumBy("pending");
   const settled = sumBy("settled");
 
+  // Hanya berarti kalau ada pembelian yang masih diproses; selain itu totalnya sama dengan riwayat.
+  if (pending === 0) return null;
+
   return (
-    <View className="gap-2 rounded-3xl border border-neutral-100 bg-white p-4">
+    <View className="gap-2 rounded-[20px] bg-white p-3.5">
       <Text className="font-semibold text-neutral-900">Pending vs Settled</Text>
       <View className="flex-row justify-between">
         <Text className="text-sm text-neutral-500">Pending</Text>

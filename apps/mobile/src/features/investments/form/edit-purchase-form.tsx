@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Text } from "react-native";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
@@ -17,21 +18,29 @@ const PRICE_MODE_OPTIONS = [
 
 type EditPurchaseFormProps = {
   defaultValues: EditPurchaseFormValues;
+  // Ditaruh di atas isian (tautan ke transaksi terkait).
+  top?: ReactNode;
   unitLabel: string;
   onSubmit: (values: EditPurchaseFormOutput) => void;
   isPending: boolean;
 };
 
-export function EditPurchaseForm({ defaultValues, unitLabel, onSubmit, isPending }: EditPurchaseFormProps) {
+export function EditPurchaseForm({ top, defaultValues, unitLabel, onSubmit, isPending }: EditPurchaseFormProps) {
   return (
     <BaseForm
       schema={editPurchaseFormSchema}
       defaultValues={defaultValues}
       onSubmit={onSubmit}
       isPending={isPending}
-      submitLabel="Simpan Perubahan"
+      submitLabel="Simpan perubahan"
+      screenTitle="Edit pembelian"
     >
-      {(form) => <EditPurchaseFormFields form={form} unitLabel={unitLabel} />}
+      {(form) => (
+        <>
+          {top}
+          <EditPurchaseFormFields form={form} unitLabel={unitLabel} />
+        </>
+      )}
     </BaseForm>
   );
 }

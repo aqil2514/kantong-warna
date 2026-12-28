@@ -11,6 +11,7 @@ import { SheetModal } from "@/components/sheet-modal";
 import { Ionicons } from "@expo/vector-icons";
 import { NumpadCalculator } from "./numpad-calculator";
 import { formatDecimalDisplay, parseDecimalInput } from "./decimal-input";
+import { CARD_LABEL_CLASS, useCardStyle } from "../card-style";
 
 type FormFieldNumberProps<TFieldValues extends FieldValues> = {
   form: UseFormReturn<TFieldValues>;
@@ -49,6 +50,8 @@ export function FormFieldNumber<TFieldValues extends FieldValues>({
 }: FormFieldNumberProps<TFieldValues>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const Input = inBottomSheet ? BottomSheetTextInput : TextInput;
+  const card = useCardStyle();
+  const cardBg = inBottomSheet ? "bg-neutral-50" : "bg-white";
 
   return (
     <Controller
@@ -64,8 +67,14 @@ export function FormFieldNumber<TFieldValues extends FieldValues>({
 
         return (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-neutral-700">{label}</Text>
-            <View className="flex-row items-center rounded-md border border-neutral-300">
+            <Text className={card ? CARD_LABEL_CLASS : "text-sm font-medium text-neutral-700"}>{label}</Text>
+            <View
+              className={
+                card
+                  ? `min-h-[46px] flex-row items-center rounded-2xl ${cardBg}`
+                  : "flex-row items-center rounded-md border border-neutral-300"
+              }
+            >
               {prefix && <Text className="pl-3 text-neutral-500">{prefix}</Text>}
               <Input
                 keyboardType={decimal ? "decimal-pad" : "numeric"}
@@ -82,7 +91,7 @@ export function FormFieldNumber<TFieldValues extends FieldValues>({
                 placeholder={placeholder}
                 editable={!disabled}
                 selectTextOnFocus
-                className="flex-1 px-3 py-2 text-neutral-900"
+                className={card ? "flex-1 px-3.5 py-3 text-sm font-semibold text-neutral-900" : "flex-1 px-3 py-2 text-neutral-900"}
               />
               {useCalculator && (
                 <Pressable

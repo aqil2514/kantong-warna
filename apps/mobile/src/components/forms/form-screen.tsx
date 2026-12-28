@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, KeyboardAwareScrollView } from "react-native-keyb
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PillButton } from "@/components/pill-button";
 import { ScreenHeader } from "@/components/screen-header";
+import { CardStyleContext } from "./card-style";
 
 interface FormScreenProps {
   title: string;
@@ -28,7 +29,7 @@ export function FormScreen({ title, submitLabel, onSubmit, isPending, onDelete, 
         keyboardShouldPersistTaps="handled"
         bottomOffset={20}
       >
-        {children}
+        <CardStyleContext.Provider value>{children}</CardStyleContext.Provider>
       </KeyboardAwareScrollView>
       <View
         className="flex-row gap-2.5 rounded-t-3xl bg-white px-5 pt-3.5"

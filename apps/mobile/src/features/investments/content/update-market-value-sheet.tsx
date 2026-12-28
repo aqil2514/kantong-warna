@@ -7,6 +7,8 @@ import { z } from "zod";
 import { useDatabase } from "@/lib/database";
 import { BaseForm } from "@/components/forms/base-form";
 import { FormFieldNumber } from "@/components/forms/form-fields";
+import { CardStyleContext } from "@/components/forms/card-style";
+import { PillButton } from "@/components/pill-button";
 import { updateMarketValue } from "@/shared/investments";
 
 const schema = z.object({
@@ -70,12 +72,12 @@ export const UpdateMarketValueSheet = forwardRef<UpdateMarketValueSheetRef, Upda
         )}
       >
         <BottomSheetScrollView
-          className="flex-1 px-4"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 16 }}
           keyboardShouldPersistTaps="handled"
         >
-          <Text className="mb-1 text-lg font-semibold text-neutral-900">Update Nilai Pasar</Text>
-          <Text className="mb-3 text-sm text-neutral-500">
+          <Text className="mb-1 text-base font-extrabold text-neutral-900">Perbarui nilai pasar</Text>
+          <Text className="mb-3 text-xs leading-5 text-neutral-600">
             Hanya mengubah nilai pasar dan Unrealized P/L. Modal (saldo akun) tidak berubah.
           </Text>
           <BaseForm
@@ -84,9 +86,17 @@ export const UpdateMarketValueSheet = forwardRef<UpdateMarketValueSheetRef, Upda
             defaultValues={defaultValues}
             onSubmit={handleSubmit}
             isPending={isPending}
-            submitLabel="Simpan"
+            renderFooter={(submit) => (
+              <PillButton
+                label={isPending ? "Menyimpan..." : "Simpan"}
+                variant="primary"
+                disabled={isPending}
+                onPress={submit}
+              />
+            )}
           >
             {(form) => (
+              <CardStyleContext.Provider value>
               <FormFieldNumber
                 form={form}
                 name="current_market_value"
@@ -96,6 +106,7 @@ export const UpdateMarketValueSheet = forwardRef<UpdateMarketValueSheetRef, Upda
                 grouped
                 inBottomSheet
               />
+              </CardStyleContext.Provider>
             )}
           </BaseForm>
         </BottomSheetScrollView>

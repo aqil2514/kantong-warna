@@ -2,8 +2,8 @@ import { useRef } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
-import { formatCurrency } from "@/lib/utils";
 import { InvestmentActions } from "@/features/investments/content/investment-actions";
 import { InvestmentPlStats } from "@/features/investments/content/investment-pl-stats";
 import { PurchaseRow } from "@/features/investments/content/purchase-row";
@@ -24,11 +24,10 @@ export default function InvestmentDetailPage() {
   if (!detail) {
     return (
       <>
-        <Stack.Screen options={{ title: "Detail Investasi" }} />
-        <View className="flex-1 items-center justify-center bg-neutral-50 px-4">
-          <Text className="text-center text-neutral-500">
-            {isLoading ? "Memuat..." : "Akun tidak ditemukan."}
-          </Text>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Detail investasi" />
+          <Text className="px-5 text-neutral-500">{isLoading ? "Memuat..." : "Akun tidak ditemukan."}</Text>
         </View>
       </>
     );
@@ -56,14 +55,12 @@ export default function InvestmentDetailPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: account.name }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View className="flex-1 bg-neutral-50">
+      <ScreenHeader title={account.name} />
       <ScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="gap-4 p-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
       >
-        <Text className="text-sm text-neutral-500">Modal: {formatCurrency(account.balance)}</Text>
-
         <InvestmentPlStats
           account={account}
           averageCost={averageCostPerUnit}
@@ -77,7 +74,7 @@ export default function InvestmentDetailPage() {
         <SettlementBreakdown purchases={purchases} />
 
         <View className="gap-2">
-          <Text className="font-semibold text-neutral-900">Riwayat Pembelian</Text>
+          <Text className="text-[15px] font-extrabold text-neutral-900">Riwayat pembelian</Text>
           {purchases.length === 0 ? (
             <Text className="text-neutral-500">Belum ada riwayat pembelian.</Text>
           ) : (
@@ -98,7 +95,7 @@ export default function InvestmentDetailPage() {
         </View>
 
         <View className="gap-2">
-          <Text className="font-semibold text-neutral-900">Riwayat Penjualan</Text>
+          <Text className="text-[15px] font-extrabold text-neutral-900">Riwayat penjualan</Text>
           {sales.length === 0 ? (
             <Text className="text-neutral-500">Belum ada riwayat penjualan.</Text>
           ) : (
@@ -129,6 +126,7 @@ export default function InvestmentDetailPage() {
           )}
         </View>
       </ScrollView>
+      </View>
 
       <UpdateMarketValueSheet
         ref={updateMarketValueRef}
