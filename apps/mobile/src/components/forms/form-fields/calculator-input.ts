@@ -44,3 +44,14 @@ export function formatExpression(expression: string): string {
     .replace(/\+/g, " + ")
     .replace(/-/g, " − ");
 }
+
+// Semua tombol keypad layar transaksi, termasuk hapus, kosongkan, dan "=".
+export function applyKeypadKey(expression: string, key: string): string {
+  if (key === "back") return expression.slice(0, -1);
+  if (key === "clear") return "";
+  if (key !== "equals") return pressCalculatorKey(expression, key);
+
+  const value = calculatorValue(expression);
+  if (value === null) return expression;
+  return value > 0 ? String(Math.round(value * 100) / 100) : "";
+}

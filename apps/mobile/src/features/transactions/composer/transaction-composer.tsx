@@ -4,7 +4,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Calendar, ChevronDown, Paperclip, Tag, Text as TextIcon, X, type LucideIcon } from "lucide-react-native";
-import { calculatorValue, formatExpression, pressCalculatorKey } from "@/components/forms/form-fields/calculator-input";
+import { applyKeypadKey, calculatorValue, formatExpression } from "@/components/forms/form-fields/calculator-input";
 import { FormFieldDate, FormFieldDescription, FormFieldNumber } from "@/components/forms/form-fields";
 import { AccountPickerSheet, type AccountPickerSheetRef } from "@/features/accounts/content/account-picker-sheet";
 import {
@@ -25,17 +25,10 @@ import { transactionSchema, type TransactionFormOutput, type TransactionFormValu
 import { useTransactionDebtFields } from "../form/use-transaction-debt-fields";
 import { useTransactionForexFields } from "../form/use-transaction-forex-fields";
 import { splitCategoryName, visibleShortcuts } from "./category-tile";
+import { TYPES } from "./transaction-types";
 import { Keypad } from "./keypad";
 import { ShortcutGrid, type Shortcut } from "./shortcut-grid";
 import { useAccountShortcuts, useCategoryShortcuts, type CategoryShortcut } from "./use-composer-options";
-
-type TransactionType = TransactionFormValues["type"];
-
-const TYPES: { value: TransactionType; label: string; color: string; question: string; accountPrefix: string }[] = [
-  { value: "expense", label: "Keluar", color: "#C8432F", question: "Masuk amplop mana?", accountPrefix: "dari" },
-  { value: "income", label: "Masuk", color: "#0E8A68", question: "Sumber pemasukan?", accountPrefix: "ke" },
-  { value: "transfer", label: "Pindah", color: "#1C6FB5", question: "Pindah ke kantong mana?", accountPrefix: "dari" },
-];
 
 const TILE_COLORS = ["#7C5CFF", "#FF7A59", "#3FA9F5", "#22B88F", "#F0A417", "#F25C9B", "#5B6ABF"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -60,7 +53,7 @@ function dateChipLabel(value: Date): string {
 }
 
 // Layar tambah transaksi ala desain baru: nominal besar di latar warna tipe, kategori sebagai ubin, dan kalkulator
-// menempel di bawah. Aturan datanya sama dengan TransactionForm (dipakai layar edit).
+// menempel di bawah. Aturan datanya sama dengan TransactionEditor (layar edit).
 export const TransactionComposer = forwardRef<TransactionComposerRef, TransactionComposerProps>(
   function TransactionComposer(
     { defaultValues, onSubmit, onClose, isPending, attachments, onAttachmentsChange },
@@ -132,12 +125,7 @@ export const TransactionComposer = forwardRef<TransactionComposerRef, Transactio
     }, [db, accountId]);
 
     function handleKey(key: string) {
-      if (key === "back") setExpression((prev) => prev.slice(0, -1));
-      else if (key === "clear") setExpression("");
-      else if (key === "equals") {
-        const value = calculatorValue(expression);
-        if (value !== null) setExpression(value > 0 ? String(Math.round(value * 100) / 100) : "");
-      } else setExpression((prev) => pressCalculatorKey(prev, key));
+      setExpression((prev) => applyKeypadKey(prev, key));
     }
 
     const invalidExpression = !forexKind && calculatorValue(expression) === null;

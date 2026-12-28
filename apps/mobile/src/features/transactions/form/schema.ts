@@ -6,12 +6,12 @@ import { z } from "zod";
 // price_per_unit/investment_status/label_names/source_ref — semua itu
 // butuh tabel pendukung (investment_*, labels) yang belum dibuat di
 // mobile. account_id/transfer_account_id menyimpan accounts.id (lihat
-// FormFieldAccount + AccountPickerSheet).
+// AccountPickerSheet).
 //
 // contact_id/settle_debt_ids WAJIB diisi kalau transaksi melibatkan
 // akun debt — tapi itu butuh tahu account_type/direction akun yang
 // dipilih (data async dari DB), tidak bisa dihitung murni dari values
-// di sini. Validasi itu dilakukan manual di transaction-form.tsx
+// di sini. Validasi itu dilakukan manual di transaction-composer.tsx dan transaction-editor.tsx
 // (pola sama seperti validateDebtFields desktop, dipanggil di luar
 // zod schema) — di sini keduanya cukup opsional.
 export const transactionSchema = z
