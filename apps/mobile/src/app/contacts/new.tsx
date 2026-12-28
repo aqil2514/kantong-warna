@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { ContactForm } from "@/features/contacts/form/contact-form";
 import { emptyContactValues } from "@/features/contacts/form/values";
@@ -29,19 +28,14 @@ export default function NewContactPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Kontak" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        <ContactForm
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-          submitLabel="Tambah Kontak"
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ContactForm
+        title="Tambah nama pihak"
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+        submitLabel="Tambah"
+      />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { ContactForm } from "@/features/contacts/form/contact-form";
 import type { ContactFormOutput, ContactFormValues } from "@/features/contacts/form/schema";
@@ -67,22 +67,19 @@ export default function EditContactPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Kontak" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <ContactForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-            submitLabel="Simpan Perubahan"
-            onDelete={handleDelete}
-          />
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <ContactForm
+          title="Edit nama pihak"
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          onDelete={handleDelete}
+        />
+      ) : (
+        <ScreenHeader title="Edit nama pihak" />
+      )}
     </>
   );
 }
