@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { CategoryForm } from "@/features/categories/form/category-form";
 import { emptyCategoryValues } from "@/features/categories/form/values";
@@ -31,19 +30,14 @@ export default function NewCategoryPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Kategori" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        <CategoryForm
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-          submitLabel="Tambah Kategori"
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <CategoryForm
+        screenTitle="Tambah kategori"
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+        submitLabel="Tambah"
+      />
     </>
   );
 }

@@ -1,9 +1,13 @@
-import { useEffect } from "react";
+import { createElement, useEffect, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { BaseForm } from "@/components/forms/base-form";
+import { useCardStyle } from "@/components/forms/card-style";
+import { resolveAccountColorHex } from "@/lib/account-colors";
+import { resolveAccountIcon } from "@/lib/account-icons";
 import {
+  FormFieldChips,
   FormFieldNumber,
   FormFieldSelect,
   FormFieldText,
@@ -50,6 +54,9 @@ export function AccountForm({
   hideThirdPartyType,
   hideForexType,
   inBottomSheet,
+  screenTitle,
+  header,
+  footerNote,
 }: AccountFormProps) {
   return (
     <BaseForm
@@ -58,6 +65,8 @@ export function AccountForm({
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel={submitLabel}
+      screenTitle={screenTitle}
+      onDelete={onDelete}
       renderFooter={
         onDelete
           ? (submit) => (
@@ -85,7 +94,9 @@ export function AccountForm({
       }
     >
       {(form) => (
-        <AccountFormFields
+        <>
+          {header}
+          <AccountFormFields
           form={form}
           hideKindToggle={hideKindToggle}
           hideAccountTypeToggle={hideAccountTypeToggle}
@@ -94,6 +105,8 @@ export function AccountForm({
           hideForexType={hideForexType}
           inBottomSheet={inBottomSheet}
         />
+          {footerNote}
+        </>
       )}
     </BaseForm>
   );
@@ -114,6 +127,36 @@ interface AccountFormProps {
   // Idem: valas permanen hanya lewat layar Valas.
   hideForexType?: boolean;
   inBottomSheet?: boolean;
+  // Diisi: form jadi satu layar penuh gaya desain baru.
+  screenTitle?: string;
+  // Isi tambahan di atas isian (mis. kartu saldo di layar edit).
+  header?: ReactNode;
+  // Isi tambahan di bawah isian.
+  footerNote?: ReactNode;
+}
+
+// Pratinjau kantong yang sedang dibuat.
+function AccountPreview({ form }: { form: UseFormReturn<AccountFormValues, unknown, AccountFormOutput> }) {
+  const [name, icon, color] = useWatch({ control: form.control, name: ["name", "icon", "color"] });
+
+  return (
+    <View className="flex-row items-center gap-3 rounded-3xl bg-navy px-4 py-3.5">
+      <View
+        className="size-12 items-center justify-center rounded-[15px]"
+        style={{ backgroundColor: resolveAccountColorHex(color ?? null) }}
+      >
+        {createElement(resolveAccountIcon(icon ?? null), { size: 24, color: "#FFFFFF" })}
+      </View>
+      <View className="flex-1">
+        <Text className="text-xs" style={{ color: "#C9C7E4" }}>
+          Pratinjau kantong
+        </Text>
+        <Text className="text-lg font-extrabold text-white" numberOfLines={1}>
+          {name || "Dompet Baru"}
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 function AccountFields({
@@ -132,6 +175,14 @@ function AccountFields({
   inBottomSheet?: boolean;
 }) {
   const accountType = useWatch({ control: form.control, name: "account_type" });
+  const card = useCardStyle();
+  const typeOptions = ACCOUNT_TYPE_OPTIONS.filter(
+    (option) =>
+      !(hideInvestmentType && option.value === "investment") &&
+      !(hideThirdPartyType && option.value === "third_party") &&
+      !(hideForexType && option.value === "forex")
+  );
+  const Choice = card ? FormFieldChips : FormFieldToggleGroup;
 
   useEffect(() => {
     if (accountType === "third_party" || accountType === "forex") form.setValue("initial_balance", 0);
@@ -139,28 +190,14 @@ function AccountFields({
 
   return (
     <>
-      {!hideAccountTypeToggle && (
-        <FormFieldSelect
-          form={form}
-          name="account_type"
-          label="Tipe Akun"
-          options={ACCOUNT_TYPE_OPTIONS.filter(
-            (option) =>
-              !(hideInvestmentType && option.value === "investment") &&
-              !(hideThirdPartyType && option.value === "third_party") &&
-              !(hideForexType && option.value === "forex")
-          )}
-        />
-      )}
+      {!hideAccountTypeToggle &&
+        (card ? (
+          <FormFieldChips form={form} name="account_type" label="Tipe akun" options={typeOptions} />
+        ) : (
+          <FormFieldSelect form={form} name="account_type" label="Tipe Akun" options={typeOptions} />
+        ))}
 
-      {accountType === "debt" && (
-        <FormFieldToggleGroup
-          form={form}
-          name="direction"
-          label="Arah"
-          options={DIRECTION_OPTIONS}
-        />
-      )}
+      {accountType === "debt" && <Choice form={form} name="direction" label="Arah" options={DIRECTION_OPTIONS} />}
 
       {accountType === "investment" && (
         <>
@@ -240,12 +277,7 @@ function AccountFields({
 
       {!inBottomSheet && <LabelsField scope="account" />}
 
-      <FormFieldToggleGroup
-        form={form}
-        name="is_active"
-        label="Status"
-        options={ACTIVE_OPTIONS}
-      />
+      <Choice form={form} name="is_active" label="Status" options={ACTIVE_OPTIONS} />
     </>
   );
 }
@@ -268,15 +300,18 @@ function AccountFormFields({
   inBottomSheet?: boolean;
 }) {
   const kind = useWatch({ control: form.control, name: "kind" });
+  const card = useCardStyle();
 
   return (
     <>
       {!hideKindToggle && <FormFieldToggleGroup form={form} name="kind" options={KIND_OPTIONS} />}
 
+      {card && !hideKindToggle && kind === "account" && <AccountPreview form={form} />}
+
       <FormFieldText
         form={form}
         name="name"
-        label="Nama"
+        label={kind === "group" && hideKindToggle ? "Nama grup" : "Nama"}
         placeholder={kind === "group" ? "Mis. E-Wallet" : "Mis. Dompet"}
         inBottomSheet={inBottomSheet}
       />

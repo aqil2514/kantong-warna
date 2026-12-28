@@ -1,5 +1,4 @@
-import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 import { BaseForm } from "@/components/forms/base-form";
 import { FormFieldDate, FormFieldText } from "@/components/forms/form-fields";
 import { categoryPeriodSchema } from "./schema";
@@ -12,6 +11,7 @@ export function CategoryPeriodForm({
   isPending,
   submitLabel,
   onDelete,
+  screenTitle,
 }: CategoryPeriodFormProps) {
   return (
     <BaseForm
@@ -20,41 +20,23 @@ export function CategoryPeriodForm({
       onSubmit={onSubmit}
       isPending={isPending}
       submitLabel={submitLabel}
-      renderFooter={
-        onDelete
-          ? (submit) => (
-              <View className="flex-row items-center justify-end gap-2 border-t border-neutral-200 pt-3">
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md border border-red-200 px-4 py-3"
-                  onPress={onDelete}
-                >
-                  <Ionicons name="trash-outline" size={18} color="#E5533D" />
-                  <Text className="font-medium text-red-600">Hapus</Text>
-                </Pressable>
-                <Pressable
-                  className="flex-row items-center gap-1.5 rounded-md bg-neutral-900 px-4 py-3 disabled:opacity-50"
-                  disabled={isPending}
-                  onPress={submit}
-                >
-                  <Ionicons name="checkmark-outline" size={18} color="white" />
-                  <Text className="font-medium text-white">
-                    {isPending ? "Menyimpan..." : (submitLabel ?? "Simpan")}
-                  </Text>
-                </Pressable>
-              </View>
-            )
-          : undefined
-      }
+      screenTitle={screenTitle}
+      onDelete={onDelete}
     >
       {(form) => (
         <>
-          <FormFieldText form={form} name="name" label="Nama Periode" placeholder="Mis. Panen 2026" />
+          <FormFieldText form={form} name="name" label="Nama periode" placeholder="Mis. Panen 2026" />
 
           <CategoryMultiSelectField />
 
-          <FormFieldDate form={form} name="start_date" label="Tanggal Mulai" mode="date" />
-
-          <FormFieldDate form={form} name="end_date" label="Tanggal Selesai" mode="date" />
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <FormFieldDate form={form} name="start_date" label="Tanggal mulai" mode="date" />
+            </View>
+            <View className="flex-1">
+              <FormFieldDate form={form} name="end_date" label="Tanggal selesai" mode="date" />
+            </View>
+          </View>
         </>
       )}
     </BaseForm>

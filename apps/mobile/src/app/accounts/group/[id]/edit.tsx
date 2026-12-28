@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { AccountForm } from "@/features/accounts/form/account-form";
 import { emptyAccountValues } from "@/features/accounts/form/values";
+import { GroupMembers } from "@/features/accounts/content/group-members";
+import { ScreenHeader } from "@/components/screen-header";
 import type { AccountFormOutput, AccountFormValues } from "@/features/accounts/form/schema";
 
 export default function EditAccountGroupPage() {
@@ -58,23 +59,23 @@ export default function EditAccountGroupPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Grup Akun" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <AccountForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-            submitLabel="Simpan Perubahan"
-            hideKindToggle
-            onDelete={handleDelete}
-          />
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <AccountForm
+          screenTitle="Edit grup"
+          footerNote={<GroupMembers groupId={id} />}
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          hideKindToggle
+          onDelete={handleDelete}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit grup" />
+        </View>
+      )}
     </>
   );
 }

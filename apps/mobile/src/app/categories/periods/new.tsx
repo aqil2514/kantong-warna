@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { generateId, useDatabase } from "@/lib/database";
 import { CategoryPeriodForm } from "@/features/categories/period/form/period-form";
 import { emptyCategoryPeriodValues } from "@/features/categories/period/form/values";
@@ -36,19 +35,14 @@ export default function NewCategoryPeriodPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Tambah Periode" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        <CategoryPeriodForm
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-          submitLabel="Tambah Periode"
-        />
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      <CategoryPeriodForm
+        screenTitle="Tambah periode"
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        isPending={isPending}
+        submitLabel="Tambah"
+      />
     </>
   );
 }

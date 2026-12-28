@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
+import { ScreenHeader } from "@/components/screen-header";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useDatabase } from "@/lib/database";
 import { CategoryForm } from "@/features/categories/form/category-form";
 import type { CategoryFormOutput, CategoryFormValues } from "@/features/categories/form/schema";
@@ -96,23 +96,22 @@ export default function EditCategoryPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Edit Kategori" }} />
-      <KeyboardAwareScrollView
-        className="flex-1 bg-neutral-50"
-        contentContainerClassName="p-4 pb-12"
-        bottomOffset={20}
-      >
-        {defaultValues && (
-          <CategoryForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isPending={isPending}
-            submitLabel="Simpan Perubahan"
-            excludeId={id}
-            onDelete={handleDelete}
-          />
-        )}
-      </KeyboardAwareScrollView>
+      <Stack.Screen options={{ headerShown: false }} />
+      {defaultValues ? (
+        <CategoryForm
+          screenTitle="Edit kategori"
+          defaultValues={defaultValues}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+          submitLabel="Simpan perubahan"
+          excludeId={id}
+          onDelete={handleDelete}
+        />
+      ) : (
+        <View className="flex-1 bg-neutral-50">
+          <ScreenHeader title="Edit kategori" />
+        </View>
+      )}
     </>
   );
 }
