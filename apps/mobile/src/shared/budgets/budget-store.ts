@@ -35,7 +35,7 @@ export type BudgetUsage = { budget: Budget; limit: number; spent: number; remain
 export type BudgetOverview = { items: BudgetUsage[]; unassigned: { count: number; total: number } };
 
 // Sama dengan canHaveBudget, dalam SQL.
-const COUNTED = `type = 'expense' AND is_cash_neutral = 0
+const COUNTED = `transactions.type = 'expense' AND transactions.is_cash_neutral = 0
   AND NOT EXISTS (SELECT 1 FROM accounts WHERE accounts.id = transactions.account_id AND accounts.account_type = 'third_party')`;
 
 export async function loadBudgets(db: SQLiteDatabase): Promise<Budget[]> {
@@ -191,4 +191,22 @@ export async function loadBudgetOverview(db: SQLiteDatabase, month: string): Pro
     }),
     unassigned: { count: unassigned?.count ?? 0, total: unassigned?.total ?? 0 },
   };
+}
+
+export type BudgetTransaction = { id: string; note: string; amount: number; date: string; category: string | null };
+
+/** Pengeluaran bulan itu yang belum masuk anggaran mana pun, terbaru dulu. */
+export async function loadUnassigned(db: SQLiteDatabase, month: string): Promise<BudgetTransaction[]> {
+  return db.getAllAsync<BudgetTransaction>(
+    `SELECT transactions.id, transactions.note, transactions.amount, transactions.date, categories.name AS category
+     FROM transactions LEFT JOIN categories ON categories.id = transactions.category_id
+     WHERE ${COUNTED} AND substr(transactions.date, 1, 7) = ?
+       AND (transactions.budget_id IS NULL OR transactions.budget_id NOT IN (SELECT id FROM budgets))
+     ORDER BY transactions.date DESC, transactions.id DESC`,
+    [month]
+  );
+}
+
+export async function assignBudget(db: SQLiteDatabase, transactionId: string, budgetId: string): Promise<void> {
+  await db.runAsync("UPDATE transactions SET budget_id = ? WHERE id = ?", [budgetId, transactionId]);
 }
