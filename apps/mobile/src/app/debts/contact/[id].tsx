@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenHeader } from "@/components/screen-header";
 import { useDatabase } from "@/lib/database";
 import { formatCurrency } from "@/lib/utils";
 import { useContactDebts } from "@/features/debts/content/use-contact-debts";
-import { DebtRow } from "@/features/debts/content/debt-row";
+import { DebtCard } from "@/features/debts/content/debt-card";
+import { formatDebtDate } from "@/features/debts/format-debt-date";
 import type { ContactDebtRow } from "@/shared/debts";
 
 function summarize(debts: ContactDebtRow[], type: "receivable" | "payable") {
@@ -29,15 +32,17 @@ function SummaryBlock({
   count: number;
   tone: "receivable" | "payable";
 }) {
-  const toneClass = tone === "receivable" ? "text-green-700" : "text-red-700";
+  const toneClass = tone === "receivable" ? "text-emerald-700" : "text-red-700";
 
   return (
-    <View className="flex-1 gap-1 rounded-md border border-neutral-200 p-3">
-      <Text className="text-xs text-neutral-500">
+    <View className="flex-1 rounded-[20px] bg-white px-3.5 py-3">
+      <Text className="text-[11px] text-neutral-600">
         {label} ({count})
       </Text>
-      <Text className={`text-lg font-semibold ${toneClass}`}>{formatCurrency(total)}</Text>
-      <Text className="text-xs text-neutral-500">Sisa: {formatCurrency(remaining)}</Text>
+      <Text className={`text-lg font-extrabold ${toneClass}`} numberOfLines={1} adjustsFontSizeToFit>
+        {formatCurrency(total)}
+      </Text>
+      <Text className="text-[11px] text-neutral-600">Sisa {formatCurrency(remaining)}</Text>
     </View>
   );
 }
@@ -45,6 +50,7 @@ function SummaryBlock({
 export default function ContactDebtDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDatabase();
+  const insets = useSafeAreaInsets();
   const [contactName, setContactName] = useState<string | null>(null);
   const { debts, isLoading } = useContactDebts(id);
 
@@ -56,29 +62,45 @@ export default function ContactDebtDetailPage() {
 
   return (
     <>
-      <Stack.Screen options={{ title: contactName ?? "Detail Kontak" }} />
-      <ScrollView className="flex-1 bg-neutral-50" contentContainerClassName="gap-4 p-4">
-        {isLoading || !debts ? (
-          <Text className="text-neutral-500">Memuat...</Text>
-        ) : (
-          <>
-            <View className="flex-row gap-3">
-              <SummaryBlock label="Piutang" tone="receivable" {...summarize(debts, "receivable")} />
-              <SummaryBlock label="Utang" tone="payable" {...summarize(debts, "payable")} />
-            </View>
-
-            {debts.length === 0 ? (
-              <Text className="text-neutral-500">Belum ada riwayat piutang/utang.</Text>
-            ) : (
-              <View className="gap-2">
-                {debts.map((debt) => (
-                  <DebtRow key={debt.id} debt={debt} />
-                ))}
+      <Stack.Screen options={{ headerShown: false }} />
+      <View className="flex-1 bg-neutral-50">
+        <ScreenHeader title={contactName ?? "Detail kontak"} />
+        <ScrollView
+          className="flex-1"
+          // `contentContainerClassName` tidak diterapkan di web, jadi pakai style.
+          contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
+        >
+          {isLoading || !debts ? (
+            <Text className="text-neutral-500">Memuat...</Text>
+          ) : (
+            <>
+              <View className="flex-row gap-2">
+                <SummaryBlock label="Piutang" tone="receivable" {...summarize(debts, "receivable")} />
+                <SummaryBlock label="Utang" tone="payable" {...summarize(debts, "payable")} />
               </View>
-            )}
-          </>
-        )}
-      </ScrollView>
+
+              {debts.length === 0 ? (
+                <Text className="text-neutral-500">Belum ada riwayat piutang/utang.</Text>
+              ) : (
+                <View className="gap-2">
+                  {debts.map((debt) => (
+                    <DebtCard
+                      key={debt.id}
+                      debtId={debt.id}
+                      type={debt.type}
+                      status={debt.status}
+                      title={formatDebtDate(debt.date)}
+                      subtitle={debt.account_name ?? "—"}
+                      amount={debt.amount}
+                      remaining={debt.remaining}
+                    />
+                  ))}
+                </View>
+              )}
+            </>
+          )}
+        </ScrollView>
+      </View>
     </>
   );
 }
