@@ -143,6 +143,8 @@ export async function replaceData(db: SQLiteDatabase, data: BackupData): Promise
     return await withApplyingPull(db, async () => {
       let skipped = 0;
       await db.withTransactionAsync(async () => {
+        // Antrean lama dikosongkan lebih dulu supaya pengiriman berkala tidak membaca data setengah jadi.
+        await db.runAsync("DELETE FROM cloud_sync_queue");
         skipped = await replaceRows(db, data);
         await cleanOrphans(db);
         await db.execAsync(`

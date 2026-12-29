@@ -31,8 +31,8 @@ export function writeToFolder(folderUri: string, fileName: string, bytes: Uint8A
 function readMeta(file: File): BackupMeta {
   const handle = file.open();
   try {
-    const length = metaLength(handle.readBytes(HEADER_BYTES));
-    return decodeMeta(handle.readBytes(length));
+    const length = metaLength(handle.readBytesSync(HEADER_BYTES));
+    return decodeMeta(handle.readBytesSync(length));
   } finally {
     handle.close();
   }

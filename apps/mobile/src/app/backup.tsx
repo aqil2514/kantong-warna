@@ -117,6 +117,9 @@ export default function BackupPage() {
             ))}
           </View>
 
+          {latest && (
+            <PillButton label="Bagikan cadangan terakhir" disabled={screen.busy} onPress={() => screen.share(latest)} />
+          )}
           <PillButton
             label="Pulihkan dari file lain"
             disabled={screen.busy}

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory } from "expo-file-system";
+import { shareAsync } from "expo-sharing";
 import { useFocusEffect } from "expo-router";
 import { useDatabase } from "@/lib/database";
 import { createBackup, currentCounts, openBackup, restoreBackup } from "@/shared/backup/service";
@@ -69,6 +70,11 @@ export function useBackupScreen() {
       await writeBackupSettings({ folderUri: folder.uri });
     });
 
+  const share = (entry: BackupEntry) =>
+    run("Gagal membagikan cadangan", () =>
+      shareAsync(entry.uri, { mimeType: "application/octet-stream", dialogTitle: "Bagikan cadangan" })
+    );
+
   async function preview(uri: string): Promise<RestorePreview | null> {
     try {
       const { meta } = await openBackup(uri);
@@ -98,5 +104,5 @@ export function useBackupScreen() {
       );
     });
 
-  return { settings, backups, busy, update, create, pickFolder, preview, pickBackupFile, restore };
+  return { settings, backups, busy, update, create, share, pickFolder, preview, pickBackupFile, restore };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Download, FileArchive, FolderOpen, ShieldCheck, Upload } from "lucide-react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
@@ -20,6 +21,7 @@ const KEEP = KEEP_OPTIONS.map((value) => ({ value: String(value), label: String(
 
 export function BackupSection() {
   const backup = useBackup();
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const latest = backup.backups[0];
   const settings = backup.settings;
 
@@ -129,10 +131,18 @@ export function BackupSection() {
         </ul>
       </SectionCard>
 
-      <SectionCard title="Ekspor ke Excel atau CSV" action={<ExportDialog />}>
+      <SectionCard
+        title="Ekspor ke Excel atau CSV"
+        action={
+          <Button type="button" variant="outline" onClick={() => setIsExportOpen(true)}>
+            Ekspor...
+          </Button>
+        }
+      >
         <p className="text-muted-foreground text-sm">Untuk dibaca di luar aplikasi.</p>
       </SectionCard>
 
+      <ExportDialog open={isExportOpen} onOpenChange={setIsExportOpen} />
       <RestoreDialog
         inspection={backup.inspection}
         isRestoring={backup.isRestoring}

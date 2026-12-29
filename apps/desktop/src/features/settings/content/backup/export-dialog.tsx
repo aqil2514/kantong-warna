@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getDb } from "@/lib/db";
 import { writeExportFile } from "@/shared/backup/backup-api";
 import { buildExport } from "@/shared/backup/export/build-export";
@@ -24,8 +24,7 @@ const PERIODS: { value: ExportPeriod; label: string }[] = [
   { value: "all", label: "Semua" },
 ];
 
-export function ExportDialog() {
-  const [isOpen, setIsOpen] = useState(false);
+export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [isExporting, setIsExporting] = useState(false);
   const [options, setOptions] = useState<ExportOptions>({
     format: "xlsx",
@@ -48,7 +47,7 @@ export function ExportDialog() {
       if (!path) return;
       await writeExportFile(path, file.bytes);
       toast.success("File ekspor tersimpan");
-      setIsOpen(false);
+      onOpenChange(false);
     } catch (error) {
       toast.error(`Gagal mengekspor: ${errorText(error)}`);
     } finally {
@@ -69,8 +68,7 @@ export function ExportDialog() {
   );
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger render={<Button type="button" variant="outline" />}>Ekspor...</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Ekspor data</DialogTitle>

@@ -9,7 +9,7 @@ import { ToggleSwitch } from "@/components/toggle-switch";
 import { useDatabase } from "@/lib/database";
 import { buildExport } from "@/shared/backup/export/build-export";
 import type { ExportFormat, ExportOptions, ExportPeriod, Query } from "@/shared/backup/export/types";
-import { saveExportFile } from "./save-export-file";
+import { saveExportFile, shareExportFile } from "./save-export-file";
 
 const FORMATS: { value: ExportFormat; label: string }[] = [
   { value: "xlsx", label: "Excel (.xlsx)" },
@@ -40,12 +40,15 @@ export const ExportSheet = forwardRef<ExportSheetRef>(function ExportSheet(_, re
 
   useImperativeHandle(ref, () => ({ present: () => sheetRef.current?.present() }));
 
-  async function handleExport() {
+  async function handleExport(target: "share" | "folder") {
     setBusy(true);
     try {
       const query: Query = (sql, params) => db.getAllAsync(sql, params);
-      const saved = await saveExportFile(await buildExport(query, options), options.format);
-      if (saved) {
+      const file = await buildExport(query, options);
+      if (target === "share") {
+        await shareExportFile(file, options.format);
+        sheetRef.current?.dismiss();
+      } else if (await saveExportFile(file, options.format)) {
         sheetRef.current?.dismiss();
         Alert.alert("Tersimpan", "File ekspor sudah disimpan.");
       }
@@ -87,7 +90,13 @@ export const ExportSheet = forwardRef<ExportSheetRef>(function ExportSheet(_, re
           <Text className="text-xs text-neutral-600">CSV hanya memuat transaksi.</Text>
         )}
         <Text className="text-[11px] text-neutral-600">Untuk dibaca di Excel. Bukan cadangan, tidak bisa dipulihkan.</Text>
-        <PillButton label={busy ? "Menyiapkan..." : "Pilih folder dan simpan"} variant="primary" disabled={busy} onPress={handleExport} />
+        <PillButton
+          label={busy ? "Menyiapkan..." : "Ekspor dan bagikan"}
+          variant="primary"
+          disabled={busy}
+          onPress={() => handleExport("share")}
+        />
+        <PillButton label="Simpan ke folder" disabled={busy} onPress={() => handleExport("folder")} />
       </BottomSheetScrollView>
     </SheetModal>
   );
