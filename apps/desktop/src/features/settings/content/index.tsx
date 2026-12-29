@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { AiAssistantSection } from "./ai-assistant/ai-assistant-section";
 import { AppUpdateSection } from "./app-update/app-update-section";
 import { AttachmentFolderSection } from "./attachment-folder/attachment-folder-section";
+import { BackupSection } from "./backup/backup-section";
 import { CloudSyncSection } from "./cloud-sync/cloud-sync-section";
 import { ImportDataSection } from "./import-data/import-data-section";
 
@@ -14,6 +15,7 @@ const TABS = [
   { value: "app", label: "Aplikasi" },
   { value: "sync", label: "Cloud sync" },
   { value: "ai", label: "Asisten AI" },
+  { value: "backup", label: "Cadangan" },
   { value: "data", label: "Data" },
 ] as const;
 
@@ -64,6 +66,9 @@ function SettingsTabs() {
         </div>
         <div {...panel("ai")}>
           <AiAssistantSection />
+        </div>
+        <div {...panel("backup")}>
+          <BackupSection />
         </div>
         <div {...panel("data")}>
           <ImportDataSection />

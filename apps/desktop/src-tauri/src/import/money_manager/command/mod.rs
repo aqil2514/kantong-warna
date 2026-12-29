@@ -7,7 +7,9 @@ use rusqlite::Connection;
 pub use summary::ImportSummary;
 
 use super::plan::build_plan;
-use backup::{app_db_path, backup_database};
+use backup::backup_database;
+// Dipakai juga oleh cadangan (`crate::backup`).
+pub(crate) use backup::app_db_path;
 use summary::build_summary;
 use writer::write_plan;
 

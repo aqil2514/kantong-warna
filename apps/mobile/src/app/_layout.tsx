@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AppDatabaseProvider } from "@/lib/database";
 import { AppUpdateProvider } from "@/shared/app-update";
+import { AutoBackup } from "@/shared/backup/auto-backup";
 import { CloudSyncProvider } from "@/shared/cloud-sync";
 import "../../global.css"
 
@@ -14,6 +15,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
         <AppDatabaseProvider>
+          <AutoBackup />
           <CloudSyncProvider>
             <AppUpdateProvider>
               <BottomSheetModalProvider>

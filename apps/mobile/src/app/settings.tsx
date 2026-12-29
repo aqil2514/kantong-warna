@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PillButton } from "@/components/pill-button";
@@ -62,6 +62,7 @@ const INPUT_CLASS = "h-11 rounded-2xl bg-neutral-50 px-3.5 py-0 text-[13px] text
 export default function SettingsPage() {
   const db = useDatabase();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { snapshot, reloadConfig, refreshPending, markSynced } = useCloudSync();
   const [url, setUrl] = useState("");
   const [token, setToken] = useState("");
@@ -87,15 +88,19 @@ export default function SettingsPage() {
     );
   }, [db]);
 
-  useEffect(() => {
-    async function load() {
-      const state = await getSyncState(db);
-      setUrl(state.workerUrl ?? "");
-      setToken((await getSyncToken()) ?? "");
-      await refreshStatus();
-    }
-    load();
-  }, [db, refreshStatus]);
+  // Dibaca ulang tiap layar ini tampil: memulihkan cadangan melepas URL Worker, dan isian lama
+  // tidak boleh menyalakan sync lagi tanpa sengaja.
+  useFocusEffect(
+    useCallback(() => {
+      async function load() {
+        const state = await getSyncState(db);
+        setUrl(state.workerUrl ?? "");
+        setToken((await getSyncToken()) ?? "");
+        await refreshStatus();
+      }
+      load();
+    }, [db, refreshStatus])
+  );
 
   async function save() {
     const trimmedUrl = url.trim();
@@ -200,6 +205,9 @@ export default function SettingsPage() {
               ))}
             </View>
           )}
+
+          <SectionTitle>Data</SectionTitle>
+          <PillButton label="Cadangan, pulihkan, dan ekspor" onPress={() => router.push("/backup")} />
 
           <SectionTitle>Koneksi</SectionTitle>
           <View className="gap-2.5 rounded-[22px] bg-white p-3.5">
