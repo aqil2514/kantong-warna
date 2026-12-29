@@ -3,6 +3,7 @@ import { SheetModal } from "@/components/sheet-modal";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useRef } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OptionPicker, type OptionPickerRef } from "../shared/option-picker";
 import type { SortConfig, SortDirection, SortKeyOption } from "./sort.interface";
 
@@ -20,6 +21,7 @@ const DIRECTION_OPTIONS: { value: SortDirection; label: string }[] = [
 // Dropdown sort sederhana (bukan infrastruktur sebesar filter panel):
 // tiap baris pilih kolom + arah, bisa tambah baris untuk multi-sort.
 export function SortDropdown({ config, value, onChange }: SortDropdownProps) {
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   const usedKeys = new Set(value.map((sort) => sort.sortKey));
@@ -69,7 +71,10 @@ export function SortDropdown({ config, value, onChange }: SortDropdownProps) {
           <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
         )}
       >
-        <BottomSheetScrollView className="flex-1 px-4 pb-4" contentContainerClassName="gap-3">
+        <BottomSheetScrollView
+          className="flex-1 px-4"
+          contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+        >
           <Text className="text-lg font-semibold text-neutral-900">Urutkan Data</Text>
 
           {value.length === 0 && <Text className="text-sm text-neutral-500">Belum ada urutan.</Text>}

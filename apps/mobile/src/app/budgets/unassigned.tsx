@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
 import { BudgetPickerSheet, type BudgetPickerSheetRef } from "@/features/budgets/budget-picker-sheet";
 import { useBudgetData } from "@/features/budgets/use-budget-data";
@@ -16,6 +17,7 @@ export default function UnassignedPage() {
   const params = useLocalSearchParams<{ month?: string }>();
   const month = params.month ?? currentMonth();
   const db = useDatabase();
+  const insets = useSafeAreaInsets();
   // Naik setiap ada yang diisi, supaya daftar dan sisa anggaran dimuat ulang.
   const [version, setVersion] = useState(0);
   const fetcher = useCallback(() => loadUnassigned(db, month), [db, month]);
@@ -34,7 +36,7 @@ export default function UnassignedPage() {
     <View className="flex-1 bg-neutral-50">
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader title="Belum masuk anggaran" />
-      <ScrollView contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingBottom: 32 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}>
         <Text className="text-xs text-neutral-600">{monthLabel(month)}. Ketuk transaksi untuk memilih anggarannya.</Text>
         {!isLoading && rows.length === 0 && (
           <Text className="text-sm text-neutral-600">Semua pengeluaran bulan ini sudah masuk anggaran.</Text>

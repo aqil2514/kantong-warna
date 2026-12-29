@@ -48,9 +48,10 @@ function CategoryCreateSheetBody({
   onSubmit: (name: string) => void;
 }) {
   const [name, setName] = useState("");
+  const insets = useSafeAreaInsets();
 
   return (
-    <BottomSheetView className="flex-1 gap-3 px-4 pb-4">
+    <BottomSheetView className="flex-1 gap-3 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
       <Text className="text-lg font-semibold text-neutral-900">
         {parentLabel == null ? "Kategori Baru" : `Sub-kategori Baru — ${parentLabel}`}
       </Text>

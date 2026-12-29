@@ -1,6 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef } from "react";
 import { Pressable, Text } from "react-native";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SheetModal } from "@/components/sheet-modal";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -53,6 +54,7 @@ async function pickFromDocuments(): Promise<AddAttachmentInput | null> {
 
 export const AttachmentSourceSheet = forwardRef<AttachmentSourceSheetRef, AttachmentSourceSheetProps>(
   function AttachmentSourceSheet({ onPick }, ref) {
+    const insets = useSafeAreaInsets();
     const sheetRef = useRef<BottomSheetModal>(null);
 
     useImperativeHandle(ref, () => ({
@@ -82,7 +84,7 @@ export const AttachmentSourceSheet = forwardRef<AttachmentSourceSheetRef, Attach
           <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
         )}
       >
-        <BottomSheetView className="flex-1 gap-3 px-4 pb-4">
+        <BottomSheetView className="flex-1 gap-3 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
           <Text className="text-lg font-semibold text-neutral-900">Tambah Lampiran</Text>
 
           {SOURCES.map((source) => (

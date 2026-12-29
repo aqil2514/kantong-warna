@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import { PillButton } from "@/components/pill-button";
 import { SheetModal } from "@/components/sheet-modal";
@@ -43,6 +44,7 @@ export function FormFieldAmount<TFieldValues extends FieldValues>({
   name: FieldPath<TFieldValues>;
   label?: string;
 }) {
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   return (
@@ -69,7 +71,7 @@ export function FormFieldAmount<TFieldValues extends FieldValues>({
               <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
             )}
           >
-            <BottomSheetView style={{ paddingHorizontal: 18, paddingBottom: 16 }}>
+            <BottomSheetView style={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 16 }}>
               <AmountCalculator
                 initialValue={Number(field.value) ? String(field.value) : ""}
                 onSubmit={(value) => {
