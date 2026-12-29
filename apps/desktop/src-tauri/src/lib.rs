@@ -1,4 +1,5 @@
 mod attachments;
+mod backup;
 mod import;
 mod migrations;
 
@@ -41,7 +42,13 @@ pub fn run() {
             attachments::read_attachment_bytes,
             attachments::delete_attachment_file,
             attachments::get_default_attachment_dir,
-            attachments::open_attachment_file
+            attachments::open_attachment_file,
+            backup::get_default_backup_dir,
+            backup::create_backup,
+            backup::list_backups,
+            backup::inspect_backup,
+            backup::restore_backup,
+            backup::write_export_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
