@@ -3,6 +3,7 @@ import { SheetModal } from "@/components/sheet-modal";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useRef } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FilterConfig } from "../filter.interface";
 import { FilterPanelContent } from "./content";
 import { FilterPanelFooter } from "./footer";
@@ -45,6 +46,7 @@ function FilterPanelInner() {
   // FilterPanelFooter — lihat catatan di content.tsx.
   const { config, selectOptions, snapshot, setSnapshot, activeValue, setOpen, onApplyFilter } =
     useFilterPanel();
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   const handlePresent = useCallback(() => {
@@ -90,7 +92,10 @@ function FilterPanelInner() {
           <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
         )}
       >
-        <BottomSheetScrollView className="flex-1 px-4 pb-4" contentContainerClassName="gap-3">
+        <BottomSheetScrollView
+          className="flex-1 px-4"
+          contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+        >
           <Text className="text-lg font-semibold text-neutral-900">Filter Data</Text>
           <FilterPanelContent
             config={config}

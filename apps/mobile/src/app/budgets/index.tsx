@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter, type Href } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MonthNavigator } from "@/components/month-navigator";
 import { ScreenHeader } from "@/components/screen-header";
 import { BudgetCard } from "@/features/budgets/budget-card";
@@ -11,6 +12,7 @@ import { currentMonth, formatShort, summarizeMonthly } from "@/shared/budgets/bu
 
 export default function BudgetsPage() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [month, setMonth] = useState(currentMonth);
   const { data, isLoading } = useBudgetData(month);
   const { items, unassigned } = data.overview;
@@ -33,7 +35,7 @@ export default function BudgetsPage() {
     <View className="flex-1 bg-neutral-50">
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader title="Anggaran" addLabel="Buat anggaran" onAdd={() => router.push(`/budgets/new?month=${month}` as Href)} />
-      <ScrollView contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingBottom: 32 }}>
+      <ScrollView contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}>
         <View className="flex-row justify-center">
           <MonthNavigator month={month} onChange={(next) => setMonth(next ?? currentMonth())} allowAllTime={false} />
         </View>

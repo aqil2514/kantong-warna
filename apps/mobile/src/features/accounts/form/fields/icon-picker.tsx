@@ -2,6 +2,7 @@ import { createElement, useRef } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SheetModal } from "@/components/sheet-modal";
 import { ACCOUNT_ICON_NAMES, resolveAccountIcon } from "@/lib/account-icons";
 import { CARD_LABEL_CLASS, useCardStyle } from "@/components/forms/card-style";
@@ -9,6 +10,7 @@ import type { AccountFormOutput, AccountFormValues } from "../schema";
 
 export function IconPickerField() {
   const form = useFormContext<AccountFormValues, unknown, AccountFormOutput>();
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const card = useCardStyle();
 
@@ -65,7 +67,7 @@ export function IconPickerField() {
                 <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
               )}
             >
-              <BottomSheetView className="flex-1 px-4 pb-4">
+              <BottomSheetView className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
                 <Text className="mb-2 text-lg font-semibold text-neutral-900">Pilih Icon</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {ACCOUNT_ICON_NAMES.map((iconName) => {

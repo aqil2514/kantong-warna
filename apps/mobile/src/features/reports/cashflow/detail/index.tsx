@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { SectionList, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Skeleton } from "@/components/skeleton";
 import { TransactionItem } from "@/features/transactions/content/transaction-list-item";
 import { formatDateLabel, groupByDate } from "@/features/transactions/utils";
@@ -20,6 +21,7 @@ const CHART_COLOR = { income: "#13A37C", expense: "#E5533D" } as const;
 const TYPE_LABEL = { income: "Pemasukan", expense: "Pengeluaran" } as const;
 
 export function CashflowDetail({ target, month }: { target: CashflowDetailTarget; month: string }) {
+  const insets = useSafeAreaInsets();
   const { from, to } = monthDateRange(month);
   const { data: all, isLoading } = useCashflowTransactions(
     from,
@@ -72,7 +74,8 @@ export function CashflowDetail({ target, month }: { target: CashflowDetailTarget
     <SectionList
       sections={isLoading ? [] : sections}
       keyExtractor={(item) => item.id}
-      contentContainerClassName="p-4 pb-8"
+      contentContainerClassName="p-4"
+      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       ListHeaderComponent={header}
       ListEmptyComponent={
         isLoading ? undefined : <Text className="py-4 text-center text-neutral-500">Tidak ada transaksi.</Text>

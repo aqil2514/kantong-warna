@@ -7,6 +7,7 @@ import {
   BottomSheetTextInput,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SheetModal } from "@/components/sheet-modal";
 import { Ionicons } from "@expo/vector-icons";
 import { NumpadCalculator } from "./numpad-calculator";
@@ -48,6 +49,7 @@ export function FormFieldNumber<TFieldValues extends FieldValues>({
   inBottomSheet,
   decimal,
 }: FormFieldNumberProps<TFieldValues>) {
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const Input = inBottomSheet ? BottomSheetTextInput : TextInput;
   const card = useCardStyle();
@@ -117,7 +119,7 @@ export function FormFieldNumber<TFieldValues extends FieldValues>({
                   <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
                 )}
               >
-                <BottomSheetView className="flex-1 px-4 pb-4">
+                <BottomSheetView className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
                   <Text className="mb-2 text-lg font-semibold text-neutral-900">{label}</Text>
                   <NumpadCalculator
                     initialValue={rawValue}
