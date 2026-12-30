@@ -41,6 +41,25 @@ export type SyncResponse = {
       budgetId?: string | null;
     }
   >;
+  // Tidak dikirim oleh Worker lama.
+  recurringRules?: Array<
+    SyncRow & {
+      type: "income" | "expense" | "transfer";
+      amount: number;
+      note: string;
+      accountId: string;
+      transferAccountId: string | null;
+      categoryId: string | null;
+      budgetMode: "auto" | "manual";
+      budgetId: string | null;
+      frequency: "weekly" | "monthly" | "yearly";
+      startDate: string;
+      endDate: string | null;
+      nextDate: string;
+      mode: "ask" | "auto";
+      active: boolean;
+    }
+  >;
   budgets?: Array<
     SyncRow & {
       name: string;

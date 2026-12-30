@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from "expo-sqlite";
+import { loadRule } from "@/shared/recurring/recurring-store";
 import type { PushRequest, PushTable } from "./types";
 
 // transaction_attachments dikirim multipart (file biner) lewat AttachmentTransport, bukan JSON.
@@ -183,6 +184,13 @@ const BUILDERS: Record<JsonPushTable, (db: SQLiteDatabase, id: string) => Promis
         updatedAt: updatedAt(row),
       },
     };
+  },
+
+  recurring_rules: async (db, id) => {
+    const rule = await loadRule(db, id);
+    if (!rule) return null;
+    const row = await selectOne(db, "SELECT updated_at FROM recurring_rules WHERE id = ?", id);
+    return { path: "/recurring/push", body: { ...rule, updatedAt: row ? updatedAt(row) : undefined } };
   },
 
   transactions: async (db, id) => {
@@ -441,6 +449,7 @@ export const DELETE_PATH: Record<Exclude<PushTable, "investment_accounts" | "for
   accounts: "/accounts",
   category_periods: "/category-periods/push",
   budgets: "/budgets/push",
+  recurring_rules: "/recurring/push",
   transactions: "/transactions",
   debts: "/debts/push",
   debt_payments: "/debts/payments/push",

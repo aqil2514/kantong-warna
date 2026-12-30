@@ -1,4 +1,5 @@
 import { ScrollView, View } from "react-native";
+import { DueCard } from "@/features/recurring/due-card";
 import { AccountPockets } from "./account-pockets";
 import { ExpenseEnvelopes } from "./expense-envelopes";
 import { MonthHero } from "./month-hero";
@@ -15,6 +16,7 @@ export function DashboardContent() {
     <View className="flex-1">
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-1">
         <MonthHero />
+        <DueCard />
         <TotalBalance />
         <AccountPockets />
         <OweSummary />

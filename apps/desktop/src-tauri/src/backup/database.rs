@@ -38,6 +38,7 @@ pub const DATA_TABLES: &[&str] = &[
     "transaction_labels",
     "category_labels",
     "account_labels",
+    "recurring_rules",
     "retailku_sync_field_mapping",
 ];
 

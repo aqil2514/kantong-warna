@@ -24,7 +24,8 @@ export type DeleteCloudPayload =
   | { table: "third_party_funds" }
   | { table: "forex_purchases" }
   | { table: "forex_sales" }
-  | { table: "budgets" };
+  | { table: "budgets" }
+  | { table: "recurring_rules" };
 
 const DELETE_PATH: Record<DeleteCloudPayload["table"], string> = {
   account_groups: "/account-groups",
@@ -43,6 +44,7 @@ const DELETE_PATH: Record<DeleteCloudPayload["table"], string> = {
   forex_purchases: "/forex/purchases/push",
   forex_sales: "/forex/sales/push",
   budgets: "/budgets/push",
+  recurring_rules: "/recurring/push",
 };
 
 export async function deleteCloudRow(

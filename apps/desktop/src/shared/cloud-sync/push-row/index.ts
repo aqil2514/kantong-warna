@@ -19,6 +19,7 @@ import { pushForexAccountRow } from "./push-forex-account-row";
 import { pushForexPurchaseRow } from "./push-forex-purchase-row";
 import { pushForexSaleRow } from "./push-forex-sale-row";
 import { pushBudgetRow } from "./push-budget-row";
+import { pushRecurringRow } from "./push-recurring-row";
 
 export async function pushRowPayload(
   creds: CloudSyncCredentials,
@@ -66,5 +67,7 @@ export async function pushRowPayload(
       return pushForexSaleRow(creds, id);
     case "budgets":
       return pushBudgetRow(creds, id);
+    case "recurring_rules":
+      return pushRecurringRow(creds, id);
   }
 }

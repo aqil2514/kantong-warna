@@ -34,10 +34,9 @@ export function AppBottomNav() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const [home, transactions, accounts, budgets, reports] = primaryNav;
+  const [home, transactions, accounts, reports] = primaryNav;
   const moreActive =
     isLinkActive(pathname, accounts) ||
-    isLinkActive(pathname, budgets) ||
     navGroups.some((group) => isGroupActive(pathname, group)) ||
     pathname === "/settings";
 
@@ -78,7 +77,7 @@ export function AppBottomNav() {
             <SheetTitle>Menu lainnya</SheetTitle>
           </SheetHeader>
           <div className="space-y-5 px-4">
-            {[{ title: "Uang", icon: accounts.icon, items: [accounts, budgets, { title: "Pengaturan", url: "/settings" }] }, ...navGroups].map(
+            {[{ title: "Uang", icon: accounts.icon, items: [accounts, { title: "Pengaturan", url: "/settings" }] }, ...navGroups].map(
               (group) => (
                 <div key={group.title} className="space-y-2">
                   <p className="text-muted-foreground flex items-center gap-2 text-xs font-bold tracking-wide uppercase">

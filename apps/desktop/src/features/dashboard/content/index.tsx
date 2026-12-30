@@ -1,3 +1,5 @@
+import { DueCard } from "@/shared/recurring/due-card";
+
 import { AccountPockets } from "./account-pockets";
 import { ExpenseEnvelopes } from "./expense-envelopes";
 import { MiniTrendChart } from "./mini-trend-chart";
@@ -17,6 +19,8 @@ export function DashboardContent() {
         <MonthHeroCard />
         <TotalBalanceCard />
       </div>
+
+      <DueCard />
 
       <AccountPockets />
 

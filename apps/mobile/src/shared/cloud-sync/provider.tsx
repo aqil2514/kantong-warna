@@ -23,7 +23,13 @@ const initialSnapshot: SyncSnapshot = { status: "off", pending: 0, lastSyncAt: n
 
 const CloudSyncContext = createContext<CloudSyncContextValue | null>(null);
 
-export function CloudSyncProvider({ children }: { children: ReactNode }) {
+type ProviderProps = {
+  children: ReactNode;
+  /** Dijalankan setiap aplikasi dibuka atau kembali aktif, setelah sync (berhasil, gagal, atau mati). */
+  onActive?: (db: ReturnType<typeof useDatabase>) => Promise<void>;
+};
+
+export function CloudSyncProvider({ children, onActive }: ProviderProps) {
   const db = useDatabase();
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
@@ -48,9 +54,10 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    void controller.onAppActive();
+    const active = () => void controller.onAppActive().finally(() => onActive?.(db));
+    active();
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void controller.onAppActive();
+      if (state === "active") active();
     });
     const interval = setInterval(() => {
       if (AppState.currentState === "active") void controller.pushIfPending();
@@ -59,7 +66,7 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
       subscription.remove();
       clearInterval(interval);
     };
-  }, [controller]);
+  }, [controller, db, onActive]);
 
   const reloadConfig = useCallback(() => {
     credentialsRef.current = null;

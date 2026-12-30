@@ -10,6 +10,7 @@ export const PUSH_TABLE_ORDER = [
   "category_periods",
   "budgets",
   "transactions",
+  "recurring_rules",
   "debts",
   "debt_payments",
   "investment_accounts",
