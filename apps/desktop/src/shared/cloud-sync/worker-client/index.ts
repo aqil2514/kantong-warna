@@ -19,6 +19,7 @@ export { pushForexPurchase, type PushForexPurchasePayload } from "./push-forex-p
 export { pushForexSale, type PushForexSalePayload } from "./push-forex-sale";
 export { pushCategoryPeriod, type PushCategoryPeriodPayload } from "./push-category-period";
 export { pushBudget, type PushBudgetPayload } from "./push-budget";
+export { pushRecurring, type PushRecurringPayload } from "./push-recurring";
 export { pushThirdPartyFund, type PushThirdPartyFundPayload } from "./push-third-party-fund";
 
 export type { LabelScope } from "./label-scope";

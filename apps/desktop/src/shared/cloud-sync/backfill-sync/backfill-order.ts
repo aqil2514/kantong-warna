@@ -6,6 +6,7 @@ export const BACKFILL_ORDER: QueueableTable[] = [
   "contacts",
   "accounts",
   "budgets",
+  "recurring_rules",
   "transactions",
   "transaction_attachments",
   // Valas: data yang dicatat sebelum Worker mengenal tipe forex baru bisa di-push ulang dari sini. Setelah

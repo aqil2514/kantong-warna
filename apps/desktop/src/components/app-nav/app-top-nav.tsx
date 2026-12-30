@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AppBrand } from "./brand";
-import { isGroupActive, isLinkActive, navGroups, primaryNav, type NavGroup } from "./nav-config";
+import { isGroupActive, isLinkActive, topNav, type NavGroup } from "./nav-config";
 
 const pillBase =
   "flex items-center gap-1.5 rounded-full px-2 py-2 lg:px-3.5 text-sm font-semibold whitespace-nowrap transition-colors";
@@ -55,19 +55,20 @@ export function AppTopNav() {
         <AppBrand />
         {/* Ikon hanya di menu aktif supaya semua menu muat di lebar max-w-6xl; scrollbar disembunyikan. */}
         <nav className="bg-background mx-auto flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none] lg:gap-1">
-          {primaryNav.map((item) => (
-            <Link
-              key={item.url}
-              href={item.url}
-              className={`${pillBase} ${isLinkActive(pathname, item) ? pillActive : pillIdle}`}
-            >
-              {isLinkActive(pathname, item) && <item.icon className="hidden size-4 lg:block" />}
-              {item.title}
-            </Link>
-          ))}
-          {navGroups.map((group) => (
-            <GroupMenu key={group.title} group={group} />
-          ))}
+          {topNav.map((item) =>
+            "items" in item ? (
+              <GroupMenu key={item.title} group={item} />
+            ) : (
+              <Link
+                key={item.url}
+                href={item.url}
+                className={`${pillBase} ${isLinkActive(pathname, item) ? pillActive : pillIdle}`}
+              >
+                {isLinkActive(pathname, item) && <item.icon className="hidden size-4 lg:block" />}
+                {item.title}
+              </Link>
+            )
+          )}
         </nav>
         <Button nativeButton={false} render={<Link href="/transactions?new=1" aria-label="Catat transaksi" />}>
           <Plus />

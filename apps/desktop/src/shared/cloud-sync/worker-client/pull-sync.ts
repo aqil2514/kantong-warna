@@ -128,6 +128,25 @@ export type SyncResponse = {
   categoryPeriods: Array<
     SyncRow & { name: string; startDate: string; endDate: string; categoryIds: string[] }
   >;
+  // Opsional: Worker yang belum di-deploy ulang tidak mengirimnya.
+  recurringRules?: Array<
+    SyncRow & {
+      type: "income" | "expense" | "transfer";
+      amount: number;
+      note: string;
+      accountId: string;
+      transferAccountId: string | null;
+      categoryId: string | null;
+      budgetMode: "auto" | "manual";
+      budgetId: string | null;
+      frequency: "weekly" | "monthly" | "yearly";
+      startDate: string;
+      endDate: string | null;
+      nextDate: string;
+      mode: "ask" | "auto";
+      active: boolean;
+    }
+  >;
   thirdPartyFunds: Array<
     SyncRow & {
       accountId: string;

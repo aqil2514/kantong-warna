@@ -362,6 +362,23 @@ export async function applySyncResponse(
         }
       }
     ),
+    // Worker lama belum mengirim `recurringRules`.
+    idSpec("recurring_rules", response.recurringRules ?? [], (r) => ({
+      type: r.type,
+      amount: r.amount,
+      note: r.note,
+      account_id: r.accountId,
+      transfer_account_id: r.transferAccountId,
+      category_id: r.categoryId,
+      budget_mode: r.budgetMode,
+      budget_id: r.budgetId,
+      frequency: r.frequency,
+      start_date: r.startDate,
+      end_date: r.endDate,
+      next_date: r.nextDate,
+      mode: r.mode,
+      active: r.active ? 1 : 0,
+    })),
   ];
   for (const spec of rest) add(total, await applyTable(db, spec as Spec<unknown>, options));
 

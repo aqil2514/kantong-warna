@@ -1,10 +1,10 @@
 import {
+  CalendarClock,
   ChartPie,
   Database,
   Gem,
   House,
   ReceiptText,
-  Target,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -40,9 +40,17 @@ export const primaryNav: NavPrimary[] = [
     icon: Wallet,
     activePrefixes: ["/accounts"],
   },
-  { title: "Anggaran", url: "/budgets", icon: Target },
   { title: "Laporan", url: "/reports", icon: ChartPie },
 ];
+
+export const planNavGroup: NavGroup = {
+  title: "Rencana",
+  icon: CalendarClock,
+  items: [
+    { title: "Anggaran", url: "/budgets" },
+    { title: "Berulang", url: "/recurring" },
+  ],
+};
 
 export const assetsNavGroup: NavGroup = {
   title: "Aset & utang",
@@ -66,7 +74,16 @@ export const dataNavGroup: NavGroup = {
   ],
 };
 
-export const navGroups: NavGroup[] = [assetsNavGroup, dataNavGroup];
+export const navGroups: NavGroup[] = [planNavGroup, assetsNavGroup, dataNavGroup];
+
+/** Urutan menu atas: "Rencana" berada di antara Kantong dan Laporan. */
+export const topNav: (NavPrimary | NavGroup)[] = [
+  ...primaryNav.slice(0, 3),
+  planNavGroup,
+  ...primaryNav.slice(3),
+  assetsNavGroup,
+  dataNavGroup,
+];
 
 export function isLinkActive(pathname: string, link: NavLink): boolean {
   if (pathname === link.url) return true;

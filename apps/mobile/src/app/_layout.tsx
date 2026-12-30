@@ -8,6 +8,7 @@ import { AppDatabaseProvider } from "@/lib/database";
 import { AppUpdateProvider } from "@/shared/app-update";
 import { AutoBackup } from "@/shared/backup/auto-backup";
 import { CloudSyncProvider } from "@/shared/cloud-sync";
+import { runAutoRecurring } from "@/shared/recurring/auto-recurring";
 import "../../global.css"
 
 export default function RootLayout() {
@@ -16,7 +17,7 @@ export default function RootLayout() {
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
         <AppDatabaseProvider>
           <AutoBackup />
-          <CloudSyncProvider>
+          <CloudSyncProvider onActive={runAutoRecurring}>
             <AppUpdateProvider>
               <BottomSheetModalProvider>
                 {/* Warna header tema Kantong Warna untuk semua layar tumpuk. */}

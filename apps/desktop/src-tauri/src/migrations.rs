@@ -356,6 +356,12 @@ pub fn get() -> Vec<Migration> {
             sql: include_str!("../migrations/0059_budgets.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 60,
+            description: "recurring",
+            sql: include_str!("../migrations/0060_recurring.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

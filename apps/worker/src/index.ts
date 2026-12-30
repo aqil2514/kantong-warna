@@ -17,6 +17,7 @@ import { attachmentsRouter } from "./modules/attachments/router";
 import { labelsRouter } from "./modules/labels/router";
 import { categoryPeriodsRouter } from "./modules/category-periods/router";
 import { budgetsRouter } from "./modules/budgets/router";
+import { recurringRouter } from "./modules/recurring/router";
 
 const app = new Hono<AppContext>();
 
@@ -47,5 +48,6 @@ app.route("/attachments", attachmentsRouter);
 app.route("/labels", labelsRouter);
 app.route("/category-periods", categoryPeriodsRouter);
 app.route("/budgets", budgetsRouter);
+app.route("/recurring", recurringRouter);
 
 export default app;

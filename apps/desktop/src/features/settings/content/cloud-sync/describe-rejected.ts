@@ -9,6 +9,7 @@ const TABLES: Record<string, { label: string; href: string }> = {
   categories: { label: "Kategori", href: "/master-data/categories" },
   category_labels: { label: "Label kategori", href: "/master-data/categories" },
   budgets: { label: "Anggaran", href: "/budgets" },
+  recurring_rules: { label: "Transaksi berulang", href: "/recurring" },
   category_periods: { label: "Periode kategori", href: "/master-data/categories?tab=period" },
   contacts: { label: "Nama pihak", href: "/master-data/contacts" },
   labels: { label: "Label", href: "/master-data/labels" },

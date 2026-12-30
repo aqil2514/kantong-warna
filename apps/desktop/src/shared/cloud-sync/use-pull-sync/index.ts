@@ -9,6 +9,7 @@ import {
   useSetCloudSyncCheckpoint,
   useSetAttachmentsCheckpoint,
 } from "../use-cloud-sync-settings";
+import { markInitialPullDone } from "./initial-pull";
 import { runPull } from "./run-pull";
 
 export function useAutoPullSync() {
@@ -41,6 +42,8 @@ export function useAutoPullSync() {
         // best-effort, lihat README.md
         console.error("[useAutoPullSync] runPull gagal:", error);
         hasPulledRef.current = false;
+      } finally {
+        markInitialPullDone();
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

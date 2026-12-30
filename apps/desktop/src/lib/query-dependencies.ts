@@ -38,6 +38,7 @@ import { investmentHoldingSummaryQueryKey } from "@/shared/investments/use-inves
 import { thirdPartyFundsQueryKey } from "@/features/third-party/content/history/use-third-party-funds";
 import { thirdPartySummaryQueryKey } from "@/features/third-party/content/balances/use-third-party-summary";
 import { budgetsQueryKey } from "@/shared/budgets/budget-queries";
+import { recurringQueryKey } from "@/shared/recurring/query-key";
 
 // Peta ketergantungan query key lintas fitur: kalau data sebuah DOMAIN
 // berubah (mis. transaksi ditambah/diedit/dihapus), semua query key di
@@ -81,6 +82,7 @@ export const QUERY_DEPENDENCIES = {
     forexHoldingQueryKey, // sisa unit & average cost valas ikut berubah
     forexAccountQueryKey, // kartu daftar valas (sisa unit) ikut berubah
     budgetsQueryKey, // terpakai & sisa anggaran dihitung dari transaksi
+    recurringQueryKey, // mencatat jatuh tempo memajukan jadwalnya
   ],
   accounts: [
     accountsQueryKey,

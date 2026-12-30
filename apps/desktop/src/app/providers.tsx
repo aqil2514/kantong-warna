@@ -7,11 +7,13 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useAutoUpdateCheck } from "@/shared/app-update/use-auto-update-check";
 import { useAutoBackup } from "@/shared/backup/use-auto-backup";
 import { useAutoPullSync } from "@/shared/cloud-sync/use-pull-sync";
+import { useAutoRecurring } from "@/shared/recurring/use-auto-recurring";
 
 function CloudSyncBootstrap() {
   useAutoPullSync();
   useAutoUpdateCheck();
   useAutoBackup();
+  useAutoRecurring();
   return null;
 }
 

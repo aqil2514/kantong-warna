@@ -6,6 +6,7 @@ import { applyDebtAccountRow } from "./apply-debt-account-row";
 import { applyForexAccountRow } from "./apply-forex-account-row";
 import { applyInvestmentAccountRow } from "./apply-investment-account-row";
 import { applyLabelJunctionRow } from "./apply-label-junction-row";
+import { applyRecurringRow } from "./apply-recurring-row";
 import { applyRow } from "./apply-row";
 import type { SyncResponse } from "./types";
 import { upsertAccount } from "./upsert-account";
@@ -73,4 +74,6 @@ export async function applySyncResponse(response: SyncResponse): Promise<void> {
   for (const row of response.forexAccounts) await applyForexAccountRow(db, row);
   for (const row of response.forexPurchases) await applyRow(db, "forex_purchases", row, upsertForexPurchase);
   for (const row of response.forexSales) await applyRow(db, "forex_sales", row, upsertForexSale);
+  // Worker lama belum mengirim `recurringRules`.
+  for (const row of response.recurringRules ?? []) await applyRecurringRow(db, row);
 }
